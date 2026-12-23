@@ -3,10 +3,10 @@ const box = document.querySelector('#p-editor');
 const view = document.querySelector('#p-view');
 let password = ''; // chỉ giữ trong lúc trang đang mở
 
-async function api(method, body) {
+async function api(method, body, url = '/api/portfolio') {
   const headers = { 'x-password': encodeURIComponent(password) };
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch('/api/portfolio', { method, headers, body: body && JSON.stringify(body) });
+  const response = await fetch(url, { method, headers, body: body && JSON.stringify(body) });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || `Lỗi ${response.status}`);
   return result;
@@ -16,7 +16,7 @@ async function api(method, body) {
 const LISTS = [
   ['contacts', 'Liên hệ', [['label', 'Loại (GitHub, Email...)'], ['text', 'Chữ hiển thị'], ['link', 'Link (https:// hoặc mailto:)']]],
   ['skills', 'Kỹ năng', [['group', 'Nhóm'], ['items', 'Các kỹ năng, cách nhau dấu phẩy']]],
-  ['achievements', 'Thành tích', [['year', 'Năm'], ['type', 'Loại (Cuộc thi, Chứng chỉ...)'], ['name', 'Tên thành tích'], ['note', 'Mô tả']]],
+  ['achievements', 'Thành tích', [['name', 'Tên thành tích'], ['note', 'Mô tả']]],
   ['projects', 'Dự án', [['name', 'Tên'], ['note', 'Mô tả'], ['link', 'Link']]],
 ];
 
@@ -78,8 +78,7 @@ function showForm() {
     save.disabled = true;
     message.textContent = 'Đang lưu...';
     try {
-      Object.assign(PORTFOLIO, (await api('PUT', data)).data);
-      renderPortfolio();
+      usePortfolio((await api('PUT', data)).data);
       closeEditor();
     } catch (error) {
       message.textContent = error.message;
@@ -105,7 +104,7 @@ function askPassword() {
     try {
       await api('POST');
       const { data } = await api('GET');
-      if (data) Object.assign(PORTFOLIO, data);
+      usePortfolio(data);
       showForm();
     } catch (error) {
       password = '';
@@ -126,5 +125,5 @@ document.querySelector('#p-edit').onclick = () => {
 
 // Mở web: lấy bản đã lưu. Chưa có thì dùng nội dung mẫu trong portfolio-data.js
 api('GET')
-  .then(({ data }) => { if (data) { Object.assign(PORTFOLIO, data); renderPortfolio(); } })
+  .then(({ data }) => usePortfolio(data))
   .catch(() => {});

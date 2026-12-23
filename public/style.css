@@ -124,6 +124,12 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 .remove { justify-self: start; background: transparent; color: var(--sea); text-decoration: underline; }
 .message { color: var(--gold); }
 
+/* Ngân hàng */
+.bank { max-width: 460px; margin: 0 auto; text-align: center; }
+.bank img { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #fff; border-radius: 16px; padding: 10px; margin-bottom: 12px; }
+.bank p { color: var(--soft); white-space: pre-wrap; }
+.tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 /* Điện thoại: các ô xếp một cột, ẩn Gmail */
 @media (max-width: 760px) {
   .desktop-only { display: none !important; }

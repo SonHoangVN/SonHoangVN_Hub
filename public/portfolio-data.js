@@ -1,7 +1,7 @@
 // NỘI DUNG PORTFOLIO: chỉ cần sửa file này.
 // Lưu ý: web công khai, đừng ghi số điện thoại hay địa chỉ nhà.
 const PORTFOLIO = {
-  name: 'Họ và tên của bạn',
+  name: 'Nguyễn Hoàng Sơn',
   title: 'Chức danh / bạn là ai',
   about: 'Vài câu giới thiệu về bản thân.',
 
@@ -15,11 +15,19 @@ const PORTFOLIO = {
     { group: 'Khác', items: ['Kỹ năng 3', 'Kỹ năng 4'] },
   ],
 
-  // type dùng để lọc: đặt tên gì cũng được, nút lọc tự sinh ra
   achievements: [
-    { year: '2026', type: 'Cuộc thi', name: 'Thành tích mẫu 1', note: 'Mô tả ngắn' },
-    { year: '2025', type: 'Chứng chỉ', name: 'Thành tích mẫu 2', note: 'Mô tả ngắn' },
-    { year: '2024', type: 'Cuộc thi', name: 'Thành tích mẫu 3', note: 'Mô tả ngắn' },
+    { name: 'Giải Ba', note: 'Tin học trẻ cấp thành phố' },
+    { name: 'Giải Khuyến Khích', note: 'Học sinh giỏi tỉnh' },
+    { name: 'Giải Nhì', note: 'Dự án Stem của Ngày hội Chuyển đổi số và Giáo dục Stem lần thứ nhất' },
+    { name: 'Giải Nhì', note: 'Cuộc thi sáng tạo Robotics và Trí tuệ nhân tạo tỉnh Bình Dương' },
+    { name: 'Giải Ba', note: 'Cuộc thi World Robot Contest tại Việt Nam, vòng Chung kết Quốc Gia 2025' },
+    { name: 'Huy chương Vàng Best Present Award', note: 'Cuộc thi World Robot Contest tại Bắc Kinh Trung Quốc, vòng Quốc Tế 2025' },
+    { name: 'Giải Nhất Vòng loại tự do', note: 'Cuộc thi Sáng tạo Robotics năm 2026' },
+    { name: 'Giải Khuyến Khích vòng khu vực miền Nam', note: 'Cuộc thi Sáng tạo Robotics năm 2026' },
+    { name: 'Giải Nhất', note: 'Cuộc thi World Robot Contest tại Việt Nam, vòng Chung kết Quốc gia 2026' },
+    { name: 'Giải Ba', note: 'Trại hè Phương Nam' },
+    { name: 'Chứng nhận tham gia chung kết', note: 'Tin học trẻ' },
+    { name: 'Chứng nhận tham gia chung kết', note: 'Giải Robocon Bắc Ninh mở rộng 2026' },
   ],
 
   projects: [

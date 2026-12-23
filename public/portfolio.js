@@ -39,28 +39,19 @@ document.querySelector('#p-projects').replaceChildren(...PORTFOLIO.projects.map(
   return block;
 }));
 
-showFilters();
+document.querySelector('#p-achievements').replaceChildren(...PORTFOLIO.achievements.map((a) => {
+  const li = el('li');
+  li.append(el('b', a.name), el('p', a.note));
+  return li;
+}));
 }
 
-// Thành tích: lọc theo type
-function showAchievements(type) {
-  const list = PORTFOLIO.achievements.filter((a) => type === 'Tất cả' || a.type === type);
-  document.querySelector('#p-achievements').replaceChildren(...list.map((a) => {
-    const li = el('li');
-    li.append(el('b', a.year), el('span', a.name), el('p', `${a.type} · ${a.note}`));
-    return li;
-  }));
-  document.querySelectorAll('#p-filters button').forEach((b) => b.classList.toggle('active', b.textContent === type));
-}
-function showFilters() {
-document.querySelector('#p-filters').replaceChildren(
-  ...['Tất cả', ...new Set(PORTFOLIO.achievements.map((a) => a.type))].map((type) => {
-    const button = el('button', type);
-    button.onclick = () => showAchievements(type);
-    return button;
-  }),
-);
-showAchievements('Tất cả');
+// Bản đã lưu chưa có thành tích thì giữ danh sách trong portfolio-data.js
+function usePortfolio(saved) {
+  if (!saved) return;
+  if (!saved.achievements?.length) delete saved.achievements;
+  Object.assign(PORTFOLIO, saved);
+  renderPortfolio();
 }
 
 renderPortfolio();

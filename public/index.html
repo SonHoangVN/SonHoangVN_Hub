@@ -28,6 +28,7 @@
         <a class="card tile" href="#calc"><h2>Máy tính</h2><p>Căn bậc hai, số mũ, π</p></a>
         <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Sắp tới: Sự kiện mẫu 1, ngày mai 08:00</p></a>
         <a class="card tile desktop-only" href="#mail"><h2>Gmail</h2><p>Mới nhất: Người gửi A, tiêu đề mẫu</p></a>
+        <a class="card tile" href="#bank"><h2>Ngân hàng</h2><p>Mã QR nhận tiền</p></a>
       </div>
     </section>
 
@@ -51,14 +52,25 @@
         </article>
         <article class="card wide">
           <h2>Thành tích</h2>
-          <div class="filters" id="p-filters"></div>
-          <ul class="timeline" id="p-achievements"></ul>
+                    <ul class="timeline" id="p-achievements"></ul>
         </article>
         <article class="card wide">
           <h2>Dự án</h2>
           <div class="projects" id="p-projects"></div>
         </article>
       </div>
+      </div>
+    </section>
+
+    <section class="page" id="bank">
+      <h1>Ngân hàng</h1>
+      <button class="btn edit-button" id="b-edit">Sửa</button>
+      <div id="b-editor" hidden></div>
+      <div class="card bank" id="b-view">
+        <img id="b-qr" alt="Mã QR ngân hàng" hidden>
+        <p id="b-empty">Chưa có mã QR. Bấm "Sửa" để tải lên.</p>
+        <h2 id="b-name"></h2>
+        <p id="b-info"></p>
       </div>
     </section>
 
@@ -152,5 +164,6 @@
   <script src="portfolio-data.js"></script>
   <script src="portfolio.js"></script>
   <script src="portfolio-edit.js"></script>
+  <script src="bank.js"></script>
 </body>
 </html>
