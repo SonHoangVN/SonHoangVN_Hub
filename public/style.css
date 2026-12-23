@@ -130,6 +130,14 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 .bank p { color: var(--soft); white-space: pre-wrap; }
 .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
+/* Thống kê giải thưởng */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.stat { border: 1px solid var(--edge); border-radius: 18px; padding: 12px; text-align: center; }
+.stat b { display: block; font-size: 30px; margin: 0; color: var(--gold); }
+.stat span { font-size: 13px; color: var(--soft); }
+.levels { margin-bottom: 16px; font-size: 14px; }
+.tag { font-size: 12px; border: 1px solid var(--red); border-radius: 20px; padding: 2px 10px; margin-left: 8px; white-space: nowrap; }
+
 /* Điện thoại: các ô xếp một cột, ẩn Gmail */
 @media (max-width: 760px) {
   .desktop-only { display: none !important; }
