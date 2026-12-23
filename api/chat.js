@@ -1,5 +1,6 @@
 // Trợ lý AI: nhận đoạn chat từ web, hỏi Gemini rồi trả câu trả lời (key nằm trên Vercel)
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+// Model đầu bận (503) hoặc hết lượt (429) thì thử model sau
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 const RULES = 'Bạn là trợ lý riêng của Sơn trong web SonHoangVN Hub. Trả lời bằng tiếng Việt, gọn, dễ hiểu. '
   + 'Chỉ viết chữ thường, không dùng ký hiệu Markdown như ** hay #. '
   + 'Bạn chưa xem được lịch và mail của Sơn, nếu được hỏi thì nói rõ.';
@@ -20,11 +21,16 @@ module.exports = async (req, res) => {
     if (!contents.length) return res.status(400).json({ error: 'Chưa có câu hỏi.' });
 
     const today = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    const request = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: `${RULES} Hôm nay là ${today}.` }] }, contents }),
-    });
+    };
+    let response;
+    for (const model of MODELS) {
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, request);
+      if (response.status !== 503 && response.status !== 429) break;
+    }
     const body = await response.json();
     if (!response.ok) {
       console.error(response.status, body.error?.message);
