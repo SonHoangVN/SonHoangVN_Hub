@@ -112,6 +112,18 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .project { border: 1px solid var(--edge); border-radius: 18px; padding: 14px 18px; }
 
+/* Form sửa */
+.edit-button { margin: 0 0 14px; display: block; margin-left: auto; }
+.editor { display: flex; flex-direction: column; gap: 10px; }
+.editor h3 { margin-top: 10px; font-size: 15px; color: var(--gold); }
+.editor input, .editor textarea { font: inherit; width: 100%; min-width: 0; background: #1a2540; color: #fff; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px; }
+.editor textarea { min-height: 90px; resize: vertical; }
+.editor [data-list] { display: flex; flex-direction: column; gap: 12px; }
+.edit-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; border: 1px solid var(--edge); border-radius: 18px; padding: 12px; }
+.editor .btn { align-self: flex-start; margin: 0; }
+.remove { justify-self: start; background: transparent; color: var(--sea); text-decoration: underline; }
+.message { color: var(--gold); }
+
 /* Điện thoại: các ô xếp một cột, ẩn Gmail */
 @media (max-width: 760px) {
   .desktop-only { display: none !important; }

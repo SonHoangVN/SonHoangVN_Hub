@@ -14,6 +14,7 @@ function linkOrText(text, link, tag = 'span') {
   return a;
 }
 
+function renderPortfolio() {
 document.querySelector('#p-name').textContent = PORTFOLIO.name;
 document.querySelector('#p-title').textContent = PORTFOLIO.title;
 document.querySelector('#p-about').textContent = PORTFOLIO.about;
@@ -38,6 +39,9 @@ document.querySelector('#p-projects').replaceChildren(...PORTFOLIO.projects.map(
   return block;
 }));
 
+showFilters();
+}
+
 // Thành tích: lọc theo type
 function showAchievements(type) {
   const list = PORTFOLIO.achievements.filter((a) => type === 'Tất cả' || a.type === type);
@@ -48,6 +52,7 @@ function showAchievements(type) {
   }));
   document.querySelectorAll('#p-filters button').forEach((b) => b.classList.toggle('active', b.textContent === type));
 }
+function showFilters() {
 document.querySelector('#p-filters').replaceChildren(
   ...['Tất cả', ...new Set(PORTFOLIO.achievements.map((a) => a.type))].map((type) => {
     const button = el('button', type);
@@ -56,3 +61,6 @@ document.querySelector('#p-filters').replaceChildren(
   }),
 );
 showAchievements('Tất cả');
+}
+
+renderPortfolio();
