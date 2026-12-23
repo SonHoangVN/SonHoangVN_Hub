@@ -91,6 +91,7 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 .chat header b { flex: 1; }
 .chat header button { background: transparent; color: #fff; border: 1px solid var(--edge); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
 .history { list-style: none; max-height: 45%; overflow-y: auto; border-bottom: 1px solid var(--edge); }
+.history li.empty { padding: 10px 14px; color: var(--soft); font-size: 14px; }
 .history li button { width: 100%; text-align: left; background: transparent; color: #fff; padding: 10px 14px; }
 .history li button:hover, .history li button.active { background: var(--red); }
 .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }

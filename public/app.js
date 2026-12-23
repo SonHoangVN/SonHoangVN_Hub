@@ -68,10 +68,8 @@ drawMonth();
 
 // Trợ lý AI: lịch sử chat lưu trong trình duyệt, câu trả lời là mẫu
 const STORE = 'shvn-chats';
-let chats = JSON.parse(localStorage.getItem(STORE) || 'null') || [
-  { title: 'Đoạn chat mẫu: lịch', messages: [{ me: true, text: 'Hôm nay tôi có gì?' }, { me: false, text: 'Đây là câu trả lời mẫu.' }] },
-  { title: 'Đoạn chat mẫu: mail', messages: [{ me: true, text: 'Tóm tắt mail mới' }, { me: false, text: 'Đây là câu trả lời mẫu.' }] },
-];
+// Bỏ 2 đoạn chat mẫu cũ nếu trình duyệt đã lưu chúng
+let chats = JSON.parse(localStorage.getItem(STORE) || '[]').filter((chat) => !chat.title.startsWith('Đoạn chat mẫu'));
 let current = { title: '', messages: [] };
 
 function drawChat() {
@@ -92,6 +90,12 @@ function drawChat() {
     li.append(button);
     return li;
   }));
+  if (!chats.length) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = 'Chưa có cuộc trò chuyện nào';
+    $('#history').append(empty);
+  }
 }
 
 $('#chat-toggle').onclick = () => { $('#chat').hidden = !$('#chat').hidden; drawChat(); };
