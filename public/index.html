@@ -7,29 +7,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Circuit line trang trí ở hai mép -->
-  <svg class="circuit left" viewBox="0 0 200 800" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
-    <path d="M0 90 H60 L90 120 V230 H130"/><path d="M0 330 H30 L70 370 V470"/><path d="M0 610 H90 L120 580 H170"/><path d="M40 800 V720 L80 680 H110"/>
-    <circle cx="130" cy="230" r="5"/><circle cx="70" cy="470" r="5"/><circle cx="170" cy="580" r="5"/><circle cx="110" cy="680" r="5"/>
-  </svg>
-  <svg class="circuit right" viewBox="0 0 200 800" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-    <path d="M200 60 H140 L110 90 H60"/><path d="M200 260 H170 L130 300 V400"/><path d="M200 520 H120 L90 550 V640"/><path d="M160 800 V750 L120 710 H70"/>
-    <circle cx="60" cy="90" r="5"/><circle cx="130" cy="400" r="5"/><circle cx="90" cy="640" r="5"/><circle cx="70" cy="710" r="5"/>
-  </svg>
+  <canvas id="rain" aria-hidden="true"></canvas>
 
-  <aside class="sidebar">
+  <header class="topbar">
     <a class="brand" href="#home">
       <img src="sr-logo.png" alt="Logo SR">
       <span>SonHoangVN<small>HUB</small></span>
     </a>
-    <nav>
-      <a href="#home" data-page="home">Trang chủ</a>
-      <a href="#portfolio" data-page="portfolio">Portfolio</a>
-      <a href="#calc" data-page="calc">Máy tính</a>
-      <a href="#calendar" data-page="calendar">Lịch</a>
-      <a href="#mail" data-page="mail" class="desktop-only">Gmail</a>
-    </nav>
-  </aside>
+    <a class="btn back" href="#home">← Hub</a>
+  </header>
 
   <main>
     <p class="demo-note">Bản minh họa: mọi nội dung bên dưới là mẫu.</p>
@@ -37,32 +23,11 @@
     <section class="page" id="home">
       <h1>Xin chào, Sơn</h1>
       <p class="sub" id="today"></p>
-      <div class="grid">
-        <article class="card">
-          <h2>Lịch sắp tới</h2>
-          <ul class="list">
-            <li><b>Sự kiện mẫu 1</b><span>Ngày mai, 08:00</span></li>
-            <li><b>Sự kiện mẫu 2</b><span>Thứ Sáu, 14:00</span></li>
-            <li><b>Sự kiện mẫu 3</b><span>Tuần sau</span></li>
-          </ul>
-          <a class="btn" href="#calendar">Mở lịch</a>
-        </article>
-        <article class="card desktop-only">
-          <h2>Mail mới</h2>
-          <ul class="list">
-            <li><b>Người gửi A</b><span>Tiêu đề mail mẫu</span></li>
-            <li><b>Người gửi B</b><span>Tiêu đề mail mẫu</span></li>
-            <li><b>Người gửi C</b><span>Tiêu đề mail mẫu</span></li>
-          </ul>
-          <a class="btn" href="#mail">Mở Gmail</a>
-        </article>
-        <article class="card">
-          <h2>Lối tắt</h2>
-          <div class="shortcuts">
-            <a class="btn" href="#portfolio">Portfolio</a>
-            <a class="btn" href="#calc">Máy tính</a>
-          </div>
-        </article>
+      <div class="tiles">
+        <a class="card tile" href="#portfolio"><h2>Portfolio</h2><p>Thông tin và thành tích</p></a>
+        <a class="card tile" href="#calc"><h2>Máy tính</h2><p>Căn bậc hai, số mũ, π</p></a>
+        <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Sắp tới: Sự kiện mẫu 1, ngày mai 08:00</p></a>
+        <a class="card tile desktop-only" href="#mail"><h2>Gmail</h2><p>Mới nhất: Người gửi A, tiêu đề mẫu</p></a>
       </div>
     </section>
 
