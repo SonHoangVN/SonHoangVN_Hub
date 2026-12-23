@@ -1,6 +1,4 @@
 // Trợ lý AI: nhận đoạn chat từ web, hỏi Gemini rồi trả câu trả lời (key nằm trên Vercel)
-const { allowed } = require('./_auth');
-
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const RULES = 'Bạn là trợ lý riêng của Sơn trong web SonHoangVN Hub. Trả lời bằng tiếng Việt, gọn, dễ hiểu. '
   + 'Chỉ viết chữ thường, không dùng ký hiệu Markdown như ** hay #. '
@@ -12,7 +10,6 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Không hỗ trợ' });
 
   try {
-    if (!(await allowed(req, res))) return;
     if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'Chưa đặt GEMINI_API_KEY trên Vercel.' });
 
     // Chỉ gửi 20 tin gần nhất cho đỡ tốn hạn mức

@@ -102,18 +102,12 @@ $('#chat-toggle').onclick = () => { $('#chat').hidden = !$('#chat').hidden; draw
 $('#chat-close').onclick = () => { $('#chat').hidden = true; };
 $('#history-toggle').onclick = () => { $('#history').hidden = !$('#history').hidden; };
 $('#new-chat').onclick = () => { current = { title: '', messages: [] }; $('#history').hidden = true; drawChat(); };
-// Mật khẩu chỉ nhớ đến khi đóng tab
-const PASS = 'shvn-pass';
 let waiting = false;
-const askPassword = () => { $('#chat-password').hidden = Boolean(sessionStorage.getItem(PASS)); };
-askPassword();
 
 $('#chat-form').onsubmit = async (event) => {
   event.preventDefault();
   const text = $('#chat-input').value.trim();
-  const password = sessionStorage.getItem(PASS) || $('#chat-password').value;
   if (!text || waiting) return;
-  if (!password) return $('#chat-password').focus();
 
   const chat = current;
   const question = { me: true, text };
@@ -127,14 +121,11 @@ $('#chat-form').onsubmit = async (event) => {
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-password': encodeURIComponent(password) },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: [...history, question] }),
     });
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401) sessionStorage.removeItem(PASS);
     if (!response.ok) throw new Error(data.error || 'Không gọi được máy chủ.');
-    sessionStorage.setItem(PASS, password);
-    $('#chat-password').value = '';
     answer.text = data.reply;
     if (!chats.includes(chat)) { chat.title = text.slice(0, 40); chats.unshift(chat); }
     localStorage.setItem(STORE, JSON.stringify(chats));
@@ -145,7 +136,6 @@ $('#chat-form').onsubmit = async (event) => {
     alert(error.message);
   }
   waiting = false;
-  askPassword();
   drawChat();
 };
 
