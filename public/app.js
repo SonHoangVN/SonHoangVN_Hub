@@ -66,14 +66,14 @@ $('#prev').onclick = () => { shown.setMonth(shown.getMonth() - 1); drawMonth(); 
 $('#next').onclick = () => { shown.setMonth(shown.getMonth() + 1); drawMonth(); };
 drawMonth();
 
-// Trợ lý AI: lịch sử chat lưu trong trình duyệt, câu trả lời là mẫu
+// Trợ lý AI: lịch sử chat lưu trong trình duyệt, câu trả lời lấy từ Gemini qua /api/chat
 const STORE = 'shvn-chats';
 // Bỏ 2 đoạn chat mẫu cũ nếu trình duyệt đã lưu chúng
 let chats = JSON.parse(localStorage.getItem(STORE) || '[]').filter((chat) => !chat.title.startsWith('Đoạn chat mẫu'));
 let current = { title: '', messages: [] };
 
 function drawChat() {
-  const messages = current.messages.length ? current.messages : [{ me: false, text: 'Chào Sơn! Mình chưa nối Gemini, đây là bản minh họa.' }];
+  const messages = current.messages.length ? current.messages : [{ me: false, text: 'Chào Sơn! Bạn cần gì?' }];
   $('#messages').replaceChildren(...messages.map((m) => {
     const div = document.createElement('div');
     div.className = m.me ? 'msg me' : 'msg';
@@ -102,14 +102,50 @@ $('#chat-toggle').onclick = () => { $('#chat').hidden = !$('#chat').hidden; draw
 $('#chat-close').onclick = () => { $('#chat').hidden = true; };
 $('#history-toggle').onclick = () => { $('#history').hidden = !$('#history').hidden; };
 $('#new-chat').onclick = () => { current = { title: '', messages: [] }; $('#history').hidden = true; drawChat(); };
-$('#chat-form').onsubmit = (event) => {
+// Mật khẩu chỉ nhớ đến khi đóng tab
+const PASS = 'shvn-pass';
+let waiting = false;
+const askPassword = () => { $('#chat-password').hidden = Boolean(sessionStorage.getItem(PASS)); };
+askPassword();
+
+$('#chat-form').onsubmit = async (event) => {
   event.preventDefault();
   const text = $('#chat-input').value.trim();
-  if (!text) return;
-  if (!current.messages.length) { current.title = text.slice(0, 40); chats.unshift(current); }
-  current.messages.push({ me: true, text }, { me: false, text: 'Đây là câu trả lời mẫu. Gemini sẽ được nối vào sau.' });
-  localStorage.setItem(STORE, JSON.stringify(chats));
+  const password = sessionStorage.getItem(PASS) || $('#chat-password').value;
+  if (!text || waiting) return;
+  if (!password) return $('#chat-password').focus();
+
+  const chat = current;
+  const question = { me: true, text };
+  const answer = { me: false, text: 'Đang trả lời…' };
+  const history = chat.messages.filter((m) => !m.text.startsWith('Đây là câu trả lời mẫu'));
+  chat.messages.push(question, answer);
   $('#chat-input').value = '';
+  waiting = true;
+  drawChat();
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-password': encodeURIComponent(password) },
+      body: JSON.stringify({ messages: [...history, question] }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) sessionStorage.removeItem(PASS);
+    if (!response.ok) throw new Error(data.error || 'Không gọi được máy chủ.');
+    sessionStorage.setItem(PASS, password);
+    $('#chat-password').value = '';
+    answer.text = data.reply;
+    if (!chats.includes(chat)) { chat.title = text.slice(0, 40); chats.unshift(chat); }
+    localStorage.setItem(STORE, JSON.stringify(chats));
+  } catch (error) {
+    // Lỗi thì không lưu, trả câu hỏi lại ô nhập
+    chat.messages.splice(chat.messages.indexOf(question), 2);
+    $('#chat-input').value = text;
+    alert(error.message);
+  }
+  waiting = false;
+  askPassword();
   drawChat();
 };
 
