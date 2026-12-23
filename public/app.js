@@ -73,7 +73,7 @@ let chats = JSON.parse(localStorage.getItem(STORE) || '[]').filter((chat) => !ch
 let current = { title: '', messages: [] };
 
 function drawChat() {
-  const messages = current.messages.length ? current.messages : [{ me: false, text: 'Chào Sơn! Bạn cần gì?' }];
+  const messages = current.messages.length ? current.messages : [{ me: false, text: 'Chào Sơn! Mình là AIS, bạn cần gì?' }];
   $('#messages').replaceChildren(...messages.map((m) => {
     const div = document.createElement('div');
     div.className = m.me ? 'msg me' : 'msg';
@@ -115,7 +115,7 @@ function act({ name, args }) {
   setTimeout(() => { // chờ chuyển trang xong rồi mới mở (chuyển trang sẽ đóng mọi màn)
     if (!frame.classList.contains('open')) frame.click();
     frame.scrollIntoView({ block: 'center' });
-  }, 100);
+  }, 900); // đợi hiệu ứng vào trang
 }
 
 $('#chat-form').onsubmit = async (event) => {
