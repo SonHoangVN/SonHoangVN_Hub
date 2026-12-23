@@ -88,11 +88,21 @@ output { display: block; min-height: 44px; font-size: 30px; overflow-wrap: anywh
 .month-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 .month-bar .btn { margin: 0; }
 .month-bar h2 { margin: 0; text-align: center; }
-.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-.month span { padding: 10px 0; border-radius: 6px; }
-.month .head { font-weight: 700; }
-.month .day { background: #1a2540; }
-.month .today { background: var(--red); color: #fff; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.month .head { font-weight: 700; padding: 6px 0; }
+.month .day { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 78px; padding: 5px 3px; background: #1a2540; color: #fff; border: 1px solid transparent; border-radius: 8px; font: inherit; cursor: pointer; }
+.month .day small { font-size: 11px; line-height: 1.35; background: #27335a; border-radius: 4px; padding: 0 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.month .today { background: var(--red); }
+.month .picked { border-color: #fff; }
+.agenda { list-style: none; }
+.agenda button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; background: transparent; color: #fff; border: 0; border-bottom: 1px solid var(--edge); font: inherit; text-align: left; cursor: pointer; }
+.agenda span { color: var(--soft); text-align: right; }
+.cal-detail { margin-top: 16px; }
+.event { padding: 10px 0; border-top: 1px solid var(--edge); }
+.event .when { color: var(--soft); }
+.event .desc { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
+.cal-lock { max-width: 420px; margin: 16px auto; display: flex; flex-direction: column; gap: 10px; }
+.cal-lock input { border-radius: 8px; border: 0; padding: 10px 12px; }
 
 .chat-bubble { position: fixed; right: 22px; bottom: 22px; width: 66px; height: 66px; padding: 0; border: 2px solid var(--red); border-radius: 50%; overflow: hidden; background: var(--navy); box-shadow: 0 0 18px #e0454d; z-index: 5; cursor: pointer; }
 .chat-bubble img { display: block; width: 100%; height: 100%; }

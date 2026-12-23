@@ -24,34 +24,6 @@ $$('.tabs button').forEach((button) => {
   };
 });
 
-// Lịch all time: xem tháng bất kỳ
-const shown = new Date();
-shown.setDate(1);
-function drawMonth() {
-  const year = shown.getFullYear();
-  const month = shown.getMonth();
-  $('#month-name').textContent = `Tháng ${month + 1}/${year}`;
-  const cell = (text, type) => {
-    const span = document.createElement('span');
-    span.textContent = text;
-    span.className = type;
-    return span;
-  };
-  const cells = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => cell(d, 'head'));
-  const blanks = (shown.getDay() + 6) % 7; // tuần bắt đầu từ thứ Hai
-  for (let i = 0; i < blanks; i++) cells.push(cell('', ''));
-  const today = new Date().toDateString();
-  const days = new Date(year, month + 1, 0).getDate();
-  for (let d = 1; d <= days; d++) {
-    const isToday = new Date(year, month, d).toDateString() === today;
-    cells.push(cell(d, isToday ? 'day today' : 'day'));
-  }
-  $('#month').replaceChildren(...cells);
-}
-$('#prev').onclick = () => { shown.setMonth(shown.getMonth() - 1); drawMonth(); };
-$('#next').onclick = () => { shown.setMonth(shown.getMonth() + 1); drawMonth(); };
-drawMonth();
-
 // Trợ lý AI: lịch sử chat lưu trong trình duyệt, câu trả lời lấy từ Gemini qua /api/chat
 const STORE = 'shvn-chats';
 // Bỏ 2 đoạn chat mẫu cũ nếu trình duyệt đã lưu chúng

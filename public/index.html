@@ -25,7 +25,7 @@
       <div class="tiles">
         <a class="card tile" href="#portfolio"><h2>Portfolio</h2><p>Thông tin và thành tích</p></a>
         <a class="card tile" href="#calc"><h2>Máy tính</h2><p>Căn bậc hai, số mũ, π</p></a>
-        <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Sắp tới: Sự kiện mẫu 1, ngày mai 08:00</p></a>
+        <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Lịch Google của Sơn</p></a>
         <a class="card tile desktop-only" href="#mail"><h2>Gmail</h2><p>Mới nhất: Người gửi A, tiêu đề mẫu</p></a>
       </div>
     </section>
@@ -99,24 +99,31 @@
 
     <section class="page" id="calendar">
       <h1>Lịch</h1>
-      <div class="tabs">
-        <button class="active" data-tab="upcoming">Sắp tới</button>
-        <button data-tab="alltime">All time</button>
-      </div>
-      <div class="card panel" data-panel="upcoming">
-        <ul class="list">
-          <li><b>Sự kiện mẫu 1</b><span>Ngày mai, 08:00</span></li>
-          <li><b>Sự kiện mẫu 2</b><span>Thứ Sáu, 14:00</span></li>
-          <li><b>Sự kiện mẫu 3</b><span>Tuần sau</span></li>
-        </ul>
-      </div>
-      <div class="card panel" data-panel="alltime" hidden>
-        <div class="month-bar">
-          <button class="btn" id="prev">Tháng trước</button>
-          <h2 id="month-name"></h2>
-          <button class="btn" id="next">Tháng sau</button>
+      <form class="card cal-lock" id="cal-lock" hidden>
+        <p>Nhập mật khẩu Hub để xem lịch (chỉ hỏi một lần trên máy này).</p>
+        <input id="cal-password" type="password" placeholder="Mật khẩu Hub" autocomplete="current-password" required>
+        <button class="btn">Mở lịch</button>
+        <p class="message" id="cal-message"></p>
+      </form>
+      <div id="cal-body">
+        <div class="tabs">
+          <button class="active" data-tab="upcoming">Sắp tới</button>
+          <button data-tab="alltime">All time</button>
         </div>
-        <div class="month" id="month"></div>
+        <p class="hint" id="cal-status"></p>
+        <div class="card panel" data-panel="upcoming">
+          <p id="upcoming-empty">Không có sự kiện nào trong 7 ngày tới.</p>
+          <ul class="agenda" id="upcoming"></ul>
+        </div>
+        <div class="card panel" data-panel="alltime" hidden>
+          <div class="month-bar">
+            <button class="btn" id="prev">Tháng trước</button>
+            <h2 id="month-name"></h2>
+            <button class="btn" id="next">Tháng sau</button>
+          </div>
+          <div class="month" id="month"></div>
+        </div>
+        <div class="card cal-detail" id="cal-detail" hidden></div>
       </div>
     </section>
 
@@ -171,6 +178,7 @@
   <script src="calc-math.js"></script>
   <script src="portfolio-data.js"></script>
   <script src="portfolio.js"></script>
+  <script src="calendar.js"></script>
   <script src="calc.js"></script>
   <script src="portfolio-edit.js"></script>
   <script src="vendor/jsQR.js"></script>
