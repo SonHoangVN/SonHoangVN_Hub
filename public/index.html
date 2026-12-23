@@ -71,17 +71,29 @@
 
     <section class="page" id="calc">
       <h1>Máy tính</h1>
-      <div class="card calc">
-        <output id="screen">0</output>
-        <p class="hint" id="calc-hint">Chưa tính kết quả, mới là giao diện.</p>
-        <div class="keys">
-          <button class="fn">√</button><button class="fn">x²</button><button class="fn">xʸ</button><button class="fn">π</button>
-          <button class="fn">C</button><button class="fn">(</button><button class="fn">)</button><button class="fn">⌫</button>
-          <button>7</button><button>8</button><button>9</button><button class="fn">÷</button>
-          <button>4</button><button>5</button><button>6</button><button class="fn">×</button>
-          <button>1</button><button>2</button><button>3</button><button class="fn">−</button>
-          <button>0</button><button>.</button><button class="equals">=</button><button class="fn">+</button>
+      <div class="calc-wrap">
+        <div class="card calc">
+          <div class="screen">
+            <div id="expr">0</div>
+            <output id="result"></output>
+          </div>
+          <p class="hint" id="calc-hint"></p>
+          <div class="keys">
+          <button class="fn" id="mode">DEG</button><button class="fn">sin</button><button class="fn">cos</button><button class="fn">tan</button><button class="fn">°⇄rad</button>
+          <button class="fn">√</button><button class="fn">x²</button><button class="fn">xʸ</button><button class="fn">π</button><button class="fn">a⁄b</button>
+          <button class="fn">C</button><button class="fn">(</button><button class="fn">)</button><button class="fn">⌫</button><button class="fn">÷</button>
+          <button>7</button><button>8</button><button>9</button><button class="fn">×</button><button class="fn">S⇔D</button>
+          <button>4</button><button>5</button><button>6</button><button class="fn">−</button><button class="fn">Ans</button>
+          <button>1</button><button>2</button><button>3</button><button class="fn">+</button><button class="equals">=</button>
+          <button class="two">0</button><button class="two">.</button>
+          </div>
         </div>
+        <aside class="card calc-history">
+          <h2>Lịch sử</h2>
+          <p class="hint" id="calc-empty">Chưa có phép tính nào.</p>
+          <ul id="calc-past"></ul>
+          <button class="btn" id="calc-clear">Xóa lịch sử</button>
+        </aside>
       </div>
     </section>
 
@@ -156,8 +168,10 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="calc-math.js"></script>
   <script src="portfolio-data.js"></script>
   <script src="portfolio.js"></script>
+  <script src="calc.js"></script>
   <script src="portfolio-edit.js"></script>
   <script src="vendor/jsQR.js"></script>
   <script src="qr-crop.js"></script>

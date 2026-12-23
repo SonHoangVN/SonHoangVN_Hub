@@ -24,20 +24,6 @@ $$('.tabs button').forEach((button) => {
   };
 });
 
-// Máy tính: mới chỉ hiện phím đã bấm, chưa tính
-const screen = $('#screen');
-const inserted = { '√': '√(', 'x²': '²', 'xʸ': '^' };
-$$('.keys button').forEach((button) => {
-  button.onclick = () => {
-    const key = button.textContent;
-    const current = screen.textContent === '0' ? '' : screen.textContent;
-    if (key === 'C') screen.textContent = '0';
-    else if (key === '⌫') screen.textContent = current.slice(0, -1) || '0';
-    else if (key === '=') $('#calc-hint').textContent = 'Phần tính toán sẽ thêm sau.';
-    else screen.textContent = current + (inserted[key] || key);
-  };
-});
-
 // Lịch all time: xem tháng bất kỳ
 const shown = new Date();
 shown.setDate(1);
