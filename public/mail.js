@@ -6,6 +6,9 @@ const boxName = (i) => (i === 0 ? 'Chính' : `Phụ ${i}`);
 const sender = (from) => from.replace(/\s*<.*>$/, '').replace(/^"|"$/g, '') || from;
 const sentAt = (date) => new Date(date).toLocaleString('vi-VN', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+// Bỏ chú thích HTML sót lại và các dòng trống thừa
+const tidy = (body) => body.replace(/<!--[\s\S]*?-->|<!(--)?\[[^\]]*\](--)?>|<!-->/g, '').replace(/[ \t\r]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
 function openMail(mail) {
   const view = $('#mail-detail');
   view.hidden = false;
@@ -16,7 +19,7 @@ function openMail(mail) {
   view.replaceChildren(
     el('h2', mail.subject || '(Không có tiêu đề)'),
     el('p', `${mail.from} · ${sentAt(mail.date)} · ${boxes[mail.box].email}`, 'when'),
-    el('p', mail.body, 'desc'),
+    el('p', tidy(mail.body), 'desc'),
     link,
   );
   view.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
