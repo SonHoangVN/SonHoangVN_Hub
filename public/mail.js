@@ -26,6 +26,8 @@ function openMail(mail) {
 }
 
 function drawMail() {
+  const many = boxes.length > 1; // chỉ một hộp thư thì không cần tab
+  $('#mail-tabs').hidden = !many;
   $('#mail-tabs').replaceChildren(...[-1, ...boxes.keys()].map((i) => {
     const tab = el('button', i < 0 ? 'Mail tổng' : boxName(i), i === chosen ? 'active' : '');
     tab.type = 'button';
@@ -43,7 +45,7 @@ function drawMail() {
   $('#mail-list').replaceChildren(...list.map((mail) => {
     const button = el('button', '', mail.unread ? 'unread' : '');
     button.type = 'button';
-    const who = chosen < 0 ? `${sender(mail.from)} (${boxName(mail.box)})` : sender(mail.from);
+    const who = many && chosen < 0 ? `${sender(mail.from)} (${boxName(mail.box)})` : sender(mail.from);
     button.append(el('b', who), el('span', mail.subject || '(Không có tiêu đề)'), el('small', sentAt(mail.date)));
     button.onclick = () => openMail(mail);
     const li = el('li');
