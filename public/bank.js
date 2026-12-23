@@ -39,13 +39,6 @@ async function shrink(file) {
   return canvas.toDataURL('image/jpeg', 0.9);
 }
 
-function bankEditor(show) {
-  document.querySelector('#b-editor').hidden = !show;
-  document.querySelector('#b-view').hidden = show;
-  document.querySelector('#b-edit').hidden = show;
-  if (!show) document.querySelector('#b-editor').replaceChildren();
-}
-
 function bankRow(account = { name: '', info: '', qr: '' }) {
   const line = el('div', '', 'edit-row');
   const file = input('qr', 'Chọn ảnh mã QR', '');
@@ -62,47 +55,26 @@ function bankRow(account = { name: '', info: '', qr: '' }) {
   return line;
 }
 
-function bankForm(needPassword) {
-  const form = el('form', '', 'card editor');
-  const secret = input('password', 'Mật khẩu', '');
-  secret.type = 'password';
-  secret.hidden = !needPassword;
+// Phần Ngân hàng trong form Sửa chung
+function bankFields() {
   const rows = el('div');
   rows.dataset.list = 'bank';
   rows.append(...(accounts.length ? accounts.map(bankRow) : [bankRow()]));
-  const message = el('p', '', 'message');
-  const save = el('button', 'Lưu', 'btn');
-  const actions = el('div', '', 'shortcuts');
-  actions.append(save, button('Hủy', () => bankEditor(false)));
-  form.append(el('h2', 'Sửa Ngân hàng'), secret, rows, button('+ Thêm tài khoản', () => rows.append(bankRow())), actions, message);
-
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    if (needPassword) password = secret.value;
-    save.disabled = true;
-    message.textContent = 'Đang lưu...';
-    try {
-      const list = await Promise.all([...rows.children].map(async (line) => {
-        const file = line.querySelector('[type="file"]').files[0];
-        return {
-          name: line.querySelector('[name="name"]').value,
-          info: line.querySelector('[name="info"]').value,
-          qr: file ? await shrink(file) : line.oldQr,
-        };
-      }));
-      accounts = (await api('PUT', { accounts: list }, BANK_URL)).data.accounts;
-      renderBank();
-      bankEditor(false);
-    } catch (error) {
-      if (error.message === 'Sai mật khẩu.') { password = ''; needPassword = true; secret.hidden = false; }
-      message.textContent = error.message;
-      save.disabled = false;
-    }
-  };
-  document.querySelector('#b-editor').replaceChildren(form);
+  return [el('h3', 'Ngân hàng (ảnh mã QR)'), rows, button('+ Thêm tài khoản', () => rows.append(bankRow()))];
 }
 
-document.querySelector('#b-edit').onclick = () => { bankEditor(true); bankForm(!password); };
+async function saveBank(form) {
+  const list = await Promise.all([...form.querySelectorAll('[data-list="bank"] .edit-row')].map(async (line) => {
+    const file = line.querySelector('[type="file"]').files[0];
+    return {
+      name: line.querySelector('[name="name"]').value,
+      info: line.querySelector('[name="info"]').value,
+      qr: file ? await shrink(file) : line.oldQr,
+    };
+  }));
+  accounts = (await api('PUT', { accounts: list }, BANK_URL)).data.accounts;
+  renderBank();
+}
 
 api('GET', undefined, BANK_URL)
   .then(({ data }) => { accounts = data?.accounts || []; renderBank(); })

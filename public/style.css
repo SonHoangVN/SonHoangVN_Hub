@@ -134,8 +134,6 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 .qr-popup p { color: var(--soft); white-space: pre-wrap; }
 .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #b-list { margin-top: 0; }
-#b-editor > .card { border: 0; padding: 0; background: none; }
-#b-editor > .card::before, #b-editor > .card::after { display: none; }
 
 /* Thống kê giải thưởng */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }

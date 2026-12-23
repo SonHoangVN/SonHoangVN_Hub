@@ -61,6 +61,7 @@ function showForm() {
     rows.append(...PORTFOLIO[key].map((item) => row(fields, item)));
     form.append(el('h3', title), rows, button('+ Thêm', () => rows.append(row(fields))));
   }
+  form.append(...bankFields());
   const save = el('button', 'Lưu', 'btn');
   const actions = el('div', '', 'shortcuts');
   actions.append(save, button('Hủy', closeEditor));
@@ -78,6 +79,7 @@ function showForm() {
     save.disabled = true;
     message.textContent = 'Đang lưu...';
     try {
+      await saveBank(form);
       usePortfolio((await api('PUT', data)).data);
       closeEditor();
     } catch (error) {
@@ -105,6 +107,8 @@ function askPassword() {
       await api('POST');
       const { data } = await api('GET');
       usePortfolio(data);
+      accounts = (await api('GET', undefined, BANK_URL)).data?.accounts || [];
+      renderBank();
       showForm();
     } catch (error) {
       password = '';
