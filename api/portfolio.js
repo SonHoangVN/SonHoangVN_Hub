@@ -38,7 +38,11 @@ function clean(d = {}) {
 
 // Ảnh QR được lưu dạng chữ (data URL), chỉ nhận PNG hoặc JPEG
 const image = (value) => (/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : '');
-const cleanBank = (d = {}) => ({ name: text(d.name), info: text(d.info, 500), qr: image(d.qr) });
+const cleanBank = (d = {}) => ({
+  accounts: list(d.accounts).slice(0, 10)
+    .map((a) => ({ name: text(a?.name), info: text(a?.info, 500), qr: image(a?.qr) }))
+    .filter((a) => a.name || a.qr),
+});
 
 module.exports = async (req, res) => {
   const bank = req.query?.part === 'bank';

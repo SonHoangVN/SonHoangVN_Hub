@@ -68,12 +68,16 @@
       <h1>Ngân hàng</h1>
       <button class="btn edit-button" id="b-edit">Sửa</button>
       <div id="b-editor" hidden></div>
-      <div class="card bank" id="b-view">
-        <img id="b-qr" alt="Mã QR ngân hàng" hidden>
-        <p id="b-empty">Chưa có mã QR. Bấm "Sửa" để tải lên.</p>
+      <div id="b-view">
+        <p id="b-empty">Chưa có mã QR. Bấm "Sửa" để thêm.</p>
+        <div class="tiles" id="b-list"></div>
+      </div>
+      <dialog class="qr-popup" id="b-popup">
+        <img id="b-qr" alt="Mã QR ngân hàng">
         <h2 id="b-name"></h2>
         <p id="b-info"></p>
-      </div>
+        <button class="btn" id="b-close">Đóng</button>
+      </dialog>
     </section>
 
     <section class="page" id="calc">
