@@ -1,45 +1,53 @@
-// Trang Ngân hàng: mỗi tài khoản là một nút, bấm mới hiện đúng mã QR đó
+// Trang Ngân hàng: mỗi tài khoản là một ô có màn che, bấm thì kéo màn ngay tại chỗ
 const BANK_URL = '/api/portfolio?part=bank';
 let accounts = [];
-const popup = document.querySelector('#b-popup');
 
-let opening = 0; // bấm liên tiếp thì chỉ lần bấm cuối được hiện
+// Đóng mọi màn (trừ ô đang chọn) để khi quét không dính 2 mã
+function closeShutters(except) {
+  document.querySelectorAll('.qr-frame.open').forEach((frame) => {
+    if (frame !== except) frame.classList.remove('open');
+  });
+}
+addEventListener('hashchange', () => closeShutters());
 
-async function openQr(account) {
-  const turn = ++opening;
-  const frame = document.querySelector('#b-frame');
-  const image = document.querySelector('#b-qr');
-  frame.classList.remove('open'); // đóng cửa cuốn
-  image.removeAttribute('src');
-  document.querySelector('#b-name').textContent = account.name;
-  document.querySelector('#b-info').textContent = account.info;
-  document.querySelector('#b-note').textContent = '';
-  popup.showModal();
-
+// Lần mở đầu tiên mới cắt ảnh
+async function loadQr(account, image, note) {
+  if (image.src) return;
   const original = new Image();
   original.src = account.qr;
   await original.decode();
   const cropped = cropQr(original);
-  if (turn !== opening) return;
   image.src = cropped || account.qr;
   await image.decode();
-  if (!cropped) document.querySelector('#b-note').textContent = 'Không tự cắt được, đang hiện ảnh gốc.';
-  setTimeout(() => { if (turn === opening && popup.open) frame.classList.add('open'); }, 250); // kéo cửa lên
+  if (!cropped) note.textContent = 'Không tự cắt được, đang hiện ảnh gốc.';
 }
-document.querySelector('#b-close').onclick = () => popup.close();
-popup.onclick = (event) => { if (event.target === popup) popup.close(); }; // bấm ra ngoài để đóng
-addEventListener('hashchange', () => popup.close());
+
+function bankBox(account) {
+  const frame = el('button', '', 'qr-frame');
+  frame.type = 'button';
+  frame.disabled = !account.qr;
+  const image = el('img');
+  image.alt = 'Mã QR ' + account.name;
+  const shutter = el('span', '', 'shutter');
+  shutter.append(el('b', account.name || 'Tài khoản'), el('small', account.qr ? 'Bấm để kéo màn' : 'Chưa có ảnh QR'));
+  frame.append(image, shutter);
+
+  const note = el('p', '', 'message');
+  frame.onclick = async () => {
+    if (frame.classList.contains('open')) return frame.classList.remove('open'); // bấm lần nữa thì hạ màn
+    closeShutters(frame);
+    await loadQr(account, image, note);
+    frame.classList.add('open');
+  };
+
+  const box = el('div', '', 'bank');
+  box.append(frame, el('b', account.name || 'Tài khoản'), el('p', account.info), note);
+  return box;
+}
 
 function renderBank() {
   document.querySelector('#b-empty').hidden = accounts.length > 0;
-  document.querySelector('#b-list').replaceChildren(...accounts.map((account) => {
-    const open = el('button', '', 'card tile');
-    open.type = 'button';
-    open.append(el('b', account.name || 'Tài khoản'), el('span', account.qr ? 'Bấm để mở mã QR' : 'Chưa có ảnh QR'));
-    open.disabled = !account.qr;
-    open.onclick = () => openQr(account);
-    return open;
-  }));
+  document.querySelector('#b-list').replaceChildren(...accounts.map(bankBox));
 }
 
 // Ảnh mới: cắt lấy mã QR, không cắt được thì thu nhỏ cả ảnh
