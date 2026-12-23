@@ -104,6 +104,20 @@ $('#history-toggle').onclick = () => { $('#history').hidden = !$('#history').hid
 $('#new-chat').onclick = () => { current = { title: '', messages: [] }; $('#history').hidden = true; drawChat(); };
 let waiting = false;
 
+// Làm việc AI yêu cầu: mở mục, hoặc kéo màn mã QR
+function act({ name, args }) {
+  if (name === 'mo_muc') location.hash = args.muc;
+  if (name !== 'mo_qr') return;
+  const index = accounts.findIndex((a) => a.name.toLowerCase() === String(args.ten).toLowerCase());
+  const frame = $$('.qr-frame')[index];
+  if (!frame) return;
+  location.hash = 'portfolio';
+  setTimeout(() => { // chờ chuyển trang xong rồi mới mở (chuyển trang sẽ đóng mọi màn)
+    if (!frame.classList.contains('open')) frame.click();
+    frame.scrollIntoView({ block: 'center' });
+  }, 100);
+}
+
 $('#chat-form').onsubmit = async (event) => {
   event.preventDefault();
   const text = $('#chat-input').value.trim();
@@ -122,11 +136,16 @@ $('#chat-form').onsubmit = async (event) => {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [...history, question] }),
+      body: JSON.stringify({
+        messages: [...history, question],
+        // Cho AI biết trên Hub đang có gì (chỉ gửi tên ngân hàng, không gửi số tài khoản)
+        hub: JSON.stringify({ portfolio: PORTFOLIO, nganHang: accounts.map((a) => a.name) }),
+      }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Không gọi được máy chủ.');
     answer.text = data.reply;
+    (data.actions || []).forEach(act);
     if (!chats.includes(chat)) { chat.title = text.slice(0, 40); chats.unshift(chat); }
     localStorage.setItem(STORE, JSON.stringify(chats));
   } catch (error) {
