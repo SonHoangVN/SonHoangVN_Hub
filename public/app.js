@@ -1,5 +1,110 @@
-fetch('/api/hello')
-  .then(res => res.json())
-  .then(data => {
-    document.getElementById('status').textContent = data.message;
-  });
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
+
+// Chuyển trang theo phần #... trên đường link
+function showPage() {
+  let name = location.hash.slice(1) || 'home';
+  const phone = matchMedia('(max-width: 760px)').matches;
+  if (!$(`section#${CSS.escape(name)}`) || (phone && name === 'mail')) name = 'home';
+  $$('.page').forEach((page) => (page.hidden = page.id !== name));
+  $$('nav a').forEach((link) => link.classList.toggle('active', link.dataset.page === name));
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', showPage);
+showPage();
+
+$('#today').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// Tab (Lịch, Gmail)
+$$('.tabs button').forEach((button) => {
+  button.onclick = () => {
+    const page = button.closest('.page');
+    page.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b === button));
+    page.querySelectorAll('.panel').forEach((p) => (p.hidden = p.dataset.panel !== button.dataset.tab));
+  };
+});
+
+// Máy tính: mới chỉ hiện phím đã bấm, chưa tính
+const screen = $('#screen');
+const inserted = { '√': '√(', 'x²': '²', 'xʸ': '^' };
+$$('.keys button').forEach((button) => {
+  button.onclick = () => {
+    const key = button.textContent;
+    const current = screen.textContent === '0' ? '' : screen.textContent;
+    if (key === 'C') screen.textContent = '0';
+    else if (key === '⌫') screen.textContent = current.slice(0, -1) || '0';
+    else if (key === '=') $('#calc-hint').textContent = 'Phần tính toán sẽ thêm sau.';
+    else screen.textContent = current + (inserted[key] || key);
+  };
+});
+
+// Lịch all time: xem tháng bất kỳ
+const shown = new Date();
+shown.setDate(1);
+function drawMonth() {
+  const year = shown.getFullYear();
+  const month = shown.getMonth();
+  $('#month-name').textContent = `Tháng ${month + 1}/${year}`;
+  const cell = (text, type) => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    span.className = type;
+    return span;
+  };
+  const cells = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => cell(d, 'head'));
+  const blanks = (shown.getDay() + 6) % 7; // tuần bắt đầu từ thứ Hai
+  for (let i = 0; i < blanks; i++) cells.push(cell('', ''));
+  const today = new Date().toDateString();
+  const days = new Date(year, month + 1, 0).getDate();
+  for (let d = 1; d <= days; d++) {
+    const isToday = new Date(year, month, d).toDateString() === today;
+    cells.push(cell(d, isToday ? 'day today' : 'day'));
+  }
+  $('#month').replaceChildren(...cells);
+}
+$('#prev').onclick = () => { shown.setMonth(shown.getMonth() - 1); drawMonth(); };
+$('#next').onclick = () => { shown.setMonth(shown.getMonth() + 1); drawMonth(); };
+drawMonth();
+
+// Trợ lý AI: lịch sử chat lưu trong trình duyệt, câu trả lời là mẫu
+const STORE = 'shvn-chats';
+let chats = JSON.parse(localStorage.getItem(STORE) || 'null') || [
+  { title: 'Đoạn chat mẫu: lịch', messages: [{ me: true, text: 'Hôm nay tôi có gì?' }, { me: false, text: 'Đây là câu trả lời mẫu.' }] },
+  { title: 'Đoạn chat mẫu: mail', messages: [{ me: true, text: 'Tóm tắt mail mới' }, { me: false, text: 'Đây là câu trả lời mẫu.' }] },
+];
+let current = { title: '', messages: [] };
+
+function drawChat() {
+  const messages = current.messages.length ? current.messages : [{ me: false, text: 'Chào Sơn! Mình chưa nối Gemini, đây là bản minh họa.' }];
+  $('#messages').replaceChildren(...messages.map((m) => {
+    const div = document.createElement('div');
+    div.className = m.me ? 'msg me' : 'msg';
+    div.textContent = m.text;
+    return div;
+  }));
+  $('#messages').scrollTop = $('#messages').scrollHeight;
+  $('#history').replaceChildren(...chats.map((chat) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.textContent = chat.title;
+    button.className = chat === current ? 'active' : '';
+    button.onclick = () => { current = chat; $('#history').hidden = true; drawChat(); };
+    li.append(button);
+    return li;
+  }));
+}
+
+$('#chat-toggle').onclick = () => { $('#chat').hidden = !$('#chat').hidden; drawChat(); };
+$('#chat-close').onclick = () => { $('#chat').hidden = true; };
+$('#history-toggle').onclick = () => { $('#history').hidden = !$('#history').hidden; };
+$('#new-chat').onclick = () => { current = { title: '', messages: [] }; $('#history').hidden = true; drawChat(); };
+$('#chat-form').onsubmit = (event) => {
+  event.preventDefault();
+  const text = $('#chat-input').value.trim();
+  if (!text) return;
+  if (!current.messages.length) { current.title = text.slice(0, 40); chats.unshift(current); }
+  current.messages.push({ me: true, text }, { me: false, text: 'Đây là câu trả lời mẫu. Gemini sẽ được nối vào sau.' });
+  localStorage.setItem(STORE, JSON.stringify(chats));
+  $('#chat-input').value = '';
+  drawChat();
+};
