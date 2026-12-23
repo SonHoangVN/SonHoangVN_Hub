@@ -28,7 +28,6 @@
         <a class="card tile" href="#calc"><h2>Máy tính</h2><p>Căn bậc hai, số mũ, π</p></a>
         <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Sắp tới: Sự kiện mẫu 1, ngày mai 08:00</p></a>
         <a class="card tile desktop-only" href="#mail"><h2>Gmail</h2><p>Mới nhất: Người gửi A, tiêu đề mẫu</p></a>
-        <a class="card tile" href="#bank"><h2>Ngân hàng</h2><p>Mã QR nhận tiền</p></a>
       </div>
     </section>
 
@@ -51,6 +50,15 @@
           <div id="p-skills"></div>
         </article>
         <article class="card wide">
+          <h2>Ngân hàng</h2>
+          <button class="btn edit-button" id="b-edit">Sửa</button>
+          <div id="b-editor" hidden></div>
+          <div id="b-view">
+            <p id="b-empty">Chưa có mã QR. Bấm "Sửa" để thêm.</p>
+            <div class="tiles" id="b-list"></div>
+          </div>
+        </article>
+        <article class="card wide">
           <h2>Thành tích</h2>
                     <div class="stats" id="p-stats"></div>
           <div class="chips levels" id="p-levels"></div>
@@ -62,22 +70,6 @@
         </article>
       </div>
       </div>
-    </section>
-
-    <section class="page" id="bank">
-      <h1>Ngân hàng</h1>
-      <button class="btn edit-button" id="b-edit">Sửa</button>
-      <div id="b-editor" hidden></div>
-      <div id="b-view">
-        <p id="b-empty">Chưa có mã QR. Bấm "Sửa" để thêm.</p>
-        <div class="tiles" id="b-list"></div>
-      </div>
-      <dialog class="qr-popup" id="b-popup">
-        <img id="b-qr" alt="Mã QR ngân hàng">
-        <h2 id="b-name"></h2>
-        <p id="b-info"></p>
-        <button class="btn" id="b-close">Đóng</button>
-      </dialog>
     </section>
 
     <section class="page" id="calc">
@@ -146,6 +138,13 @@
       </div>
     </section>
   </main>
+
+  <dialog class="qr-popup" id="b-popup">
+        <img id="b-qr" alt="Mã QR ngân hàng">
+        <h2 id="b-name"></h2>
+        <p id="b-info"></p>
+        <button class="btn" id="b-close">Đóng</button>
+      </dialog>
 
   <button class="chat-bubble" id="chat-toggle" aria-label="Mở trợ lý AI">
     <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
