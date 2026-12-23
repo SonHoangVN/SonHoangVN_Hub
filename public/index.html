@@ -26,7 +26,7 @@
         <a class="card tile" href="#portfolio"><h2>Portfolio</h2><p>Thông tin và thành tích</p></a>
         <a class="card tile" href="#calc"><h2>Máy tính</h2><p>Căn bậc hai, số mũ, π</p></a>
         <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Lịch Google của Sơn</p></a>
-        <a class="card tile desktop-only" href="#mail"><h2>Gmail</h2><p>Mới nhất: Người gửi A, tiêu đề mẫu</p></a>
+        <a class="card tile desktop-only" href="#mail"><h2>Gmail</h2><p>Hộp thư của Sơn</p></a>
       </div>
     </section>
 
@@ -129,28 +129,17 @@
 
     <section class="page desktop-only" id="mail">
       <h1>Gmail</h1>
-      <div class="tabs">
-        <button class="active" data-tab="all">Mail tổng</button>
-        <button data-tab="m1">Mail 1</button>
-        <button data-tab="m2">Mail 2</button>
-      </div>
-      <div class="card panel" data-panel="all">
-        <ul class="list">
-          <li><b>Người gửi A</b><span>Tiêu đề mail mẫu (Mail 1)</span></li>
-          <li><b>Người gửi B</b><span>Tiêu đề mail mẫu (Mail 2)</span></li>
-          <li><b>Người gửi C</b><span>Tiêu đề mail mẫu (Mail 1)</span></li>
-        </ul>
-      </div>
-      <div class="card panel" data-panel="m1" hidden>
-        <ul class="list">
-          <li><b>Người gửi A</b><span>Tiêu đề mail mẫu</span></li>
-          <li><b>Người gửi C</b><span>Tiêu đề mail mẫu</span></li>
-        </ul>
-      </div>
-      <div class="card panel" data-panel="m2" hidden>
-        <ul class="list">
-          <li><b>Người gửi B</b><span>Tiêu đề mail mẫu</span></li>
-        </ul>
+      <form class="card cal-lock" id="mail-lock" hidden>
+        <p>Nhập mật khẩu Hub để xem thư (chỉ hỏi một lần trên máy này).</p>
+        <input id="mail-password" type="password" placeholder="Mật khẩu Hub" autocomplete="current-password" required>
+        <button class="btn">Mở thư</button>
+        <p class="message" id="mail-message"></p>
+      </form>
+      <div id="mail-body">
+        <div class="filters" id="mail-tabs"></div>
+        <p class="hint" id="mail-status"></p>
+        <div class="card"><ul class="agenda mails" id="mail-list"></ul></div>
+        <div class="card cal-detail event" id="mail-detail" hidden></div>
       </div>
     </section>
   </main>
@@ -179,6 +168,7 @@
   <script src="portfolio-data.js"></script>
   <script src="portfolio.js"></script>
   <script src="calendar.js"></script>
+  <script src="mail.js"></script>
   <script src="calc.js"></script>
   <script src="portfolio-edit.js"></script>
   <script src="vendor/jsQR.js"></script>

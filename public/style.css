@@ -98,6 +98,12 @@ output { display: block; min-height: 44px; font-size: 30px; overflow-wrap: anywh
 .agenda button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; background: transparent; color: #fff; border: 0; border-bottom: 1px solid var(--edge); font: inherit; text-align: left; cursor: pointer; }
 .agenda span { color: var(--soft); text-align: right; }
 .cal-detail { margin-top: 16px; }
+.mails button { justify-content: flex-start; }
+.mails b { flex: 0 0 220px; font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mails span { flex: 1; min-width: 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mails small { color: var(--soft); }
+.mails .unread b, .mails .unread span { font-weight: 700; color: #fff; }
+#mail-detail .btn { display: inline-block; margin-top: 12px; text-decoration: none; }
 .event { padding: 10px 0; border-top: 1px solid var(--edge); }
 .event .when { color: var(--soft); }
 .event .desc { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }

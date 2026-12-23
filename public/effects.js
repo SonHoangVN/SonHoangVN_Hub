@@ -5,7 +5,7 @@ let moving = false; // đang chạy hiệu ứng thì bỏ qua cú bấm tiếp 
 
 // Những khối sẽ bay vào / bay ra của một trang
 const pieces = (page) => [...page.children]
-  .flatMap((child) => (child.className === 'calc-wrap' || child.id === 'cal-body' ? [...child.children] : child.id === 'p-view' ? [...child.children].flatMap((c) => (c.className === 'grid' ? [...c.children] : [c])) : [child]))
+  .flatMap((child) => (child.className === 'calc-wrap' || child.id === 'cal-body' || child.id === 'mail-body' ? [...child.children] : child.id === 'p-view' ? [...child.children].flatMap((c) => (c.className === 'grid' ? [...c.children] : [c])) : [child]))
   .filter((child) => !child.hidden);
 
 // Lần lượt: rơi từ trên, chạy từ trái, trượt từ phải, trồi từ dưới

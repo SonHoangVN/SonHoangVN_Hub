@@ -138,13 +138,18 @@ async function loadCalendar() {
   }
 }
 
+// Đổi mật khẩu lấy mã xem, nhớ trên máy này
+async function unlock(password) {
+  const response = await fetch('/api/calendar', { method: 'POST', headers: { 'x-password': encodeURIComponent(password) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Không mở được.');
+  localStorage.setItem(CAL_TOKEN, data.token);
+}
+
 $('#cal-lock').onsubmit = async (event) => {
   event.preventDefault();
   try {
-    const response = await fetch('/api/calendar', { method: 'POST', headers: { 'x-password': encodeURIComponent($('#cal-password').value) } });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Không mở được lịch.');
-    localStorage.setItem(CAL_TOKEN, data.token);
+    await unlock($('#cal-password').value);
     $('#cal-password').value = '';
     loadCalendar();
   } catch (error) {

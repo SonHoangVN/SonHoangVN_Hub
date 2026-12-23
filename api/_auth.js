@@ -37,4 +37,12 @@ async function allowed(req, res) {
   return true;
 }
 
-module.exports = { db, allowed, ready: Boolean(DB_URL && DB_TOKEN) };
+// Mã xem: tạo từ mật khẩu, chỉ để xem Lịch và Mail (không sửa được gì)
+const viewToken = () => crypto.createHmac('sha256', String(process.env.ADMIN_PASSWORD)).update('calendar').digest('hex');
+function viewing(req) {
+  const given = String(req.headers['x-cal-token'] || '');
+  return Boolean(process.env.ADMIN_PASSWORD) && /^[0-9a-f]{64}$/.test(given)
+    && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(viewToken()));
+}
+
+module.exports = { db, allowed, viewToken, viewing, ready: Boolean(DB_URL && DB_TOKEN) };

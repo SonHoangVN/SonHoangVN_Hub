@@ -1,12 +1,7 @@
 // Đọc Google Calendar qua "địa chỉ bí mật iCal" (biến GCAL_ICS_URL trên Vercel), chỉ đọc
 // POST: nhập mật khẩu Hub một lần để lấy mã xem lịch. GET: trả về sự kiện (cần mã đó)
-const crypto = require('crypto');
 const ICAL = require('ical.js');
-const { allowed } = require('./_auth');
-
-// Mã xem lịch: tạo từ mật khẩu, chỉ mở được lịch (không sửa được gì)
-const viewToken = () => crypto.createHmac('sha256', String(process.env.ADMIN_PASSWORD)).update('calendar').digest('hex');
-const sameToken = (given) => /^[0-9a-f]{64}$/.test(given) && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(viewToken()));
+const { allowed, viewToken, viewing } = require('./_auth');
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 const when = (time) => (time.isDate ? time.toString().match(DAY)[0] : time.toJSDate().toISOString());
@@ -55,7 +50,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ token: viewToken() });
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'Không hỗ trợ' });
-    if (!process.env.ADMIN_PASSWORD || !sameToken(String(req.headers['x-cal-token'] || ''))) {
+    if (!viewing(req)) {
       return res.status(401).json({ error: 'Cần mật khẩu để xem lịch.' });
     }
     // Có thể dán nhiều địa chỉ, cách nhau bằng dấu cách hoặc xuống dòng
