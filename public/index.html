@@ -32,27 +32,28 @@
     </section>
 
     <section class="page" id="portfolio">
-      <h1>Portfolio</h1>
+      <div class="card hero">
+        <h1 id="p-name"></h1>
+        <p class="role" id="p-title"></p>
+        <p id="p-about"></p>
+      </div>
       <div class="grid">
         <article class="card">
-          <h2>Thông tin</h2>
-          <ul class="list">
-            <li><b>Họ tên</b><span>(điền sau)</span></li>
-            <li><b>Giới thiệu</b><span>(điền sau)</span></li>
-            <li><b>Liên hệ</b><span>(điền sau)</span></li>
-          </ul>
+          <h2>Liên hệ</h2>
+          <ul class="list" id="p-contacts"></ul>
         </article>
         <article class="card">
           <h2>Kỹ năng</h2>
-          <div class="chips"><span>Kỹ năng 1</span><span>Kỹ năng 2</span><span>Kỹ năng 3</span></div>
+          <div id="p-skills"></div>
         </article>
         <article class="card wide">
           <h2>Thành tích</h2>
-          <ul class="timeline">
-            <li><b>Năm ...</b> Thành tích mẫu 1</li>
-            <li><b>Năm ...</b> Thành tích mẫu 2</li>
-            <li><b>Năm ...</b> Thành tích mẫu 3</li>
-          </ul>
+          <div class="filters" id="p-filters"></div>
+          <ul class="timeline" id="p-achievements"></ul>
+        </article>
+        <article class="card wide">
+          <h2>Dự án</h2>
+          <div class="projects" id="p-projects"></div>
         </article>
       </div>
     </section>
@@ -144,5 +145,7 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="portfolio-data.js"></script>
+  <script src="portfolio.js"></script>
 </body>
 </html>

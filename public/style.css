@@ -72,9 +72,9 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 .keys .fn { background: #27335a; }
 .keys .equals { background: var(--red); color: #fff; }
 
-.tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
-.tabs button { background: transparent; color: #fff; border: 1px solid var(--edge); padding: 8px 18px; border-radius: 20px; }
-.tabs button.active { background: var(--red); border-color: var(--red); font-weight: 700; }
+.tabs, .filters { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+.tabs button, .filters button { background: transparent; color: #fff; border: 1px solid var(--edge); padding: 8px 18px; border-radius: 20px; }
+.tabs button.active, .filters button.active { background: var(--red); border-color: var(--red); font-weight: 700; }
 .month-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 .month-bar .btn { margin: 0; }
 .month-bar h2 { margin: 0; text-align: center; }
@@ -99,6 +99,17 @@ output { display: block; background: var(--navy-deep); color: #fff; border-radiu
 #chat-form { display: flex; gap: 8px; padding: 10px; }
 #chat-input { flex: 1; min-width: 0; border-radius: 8px; border: 0; padding: 8px 12px; }
 #chat-form .btn { margin: 0; }
+
+/* Portfolio */
+#portfolio .grid { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.hero h1 { font-size: 36px; }
+.role { color: var(--gold); margin-bottom: 8px; }
+.link { color: var(--sea); text-decoration: underline; }
+.skill-group + .skill-group { margin-top: 14px; }
+.skill-group h3 { font-size: 14px; color: var(--soft); margin-bottom: 6px; }
+.timeline li p, .project p { color: var(--soft); font-size: 14px; }
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.project { border: 1px solid var(--edge); border-radius: 6px; padding: 14px; }
 
 /* Điện thoại: các ô xếp một cột, ẩn Gmail */
 @media (max-width: 760px) {
