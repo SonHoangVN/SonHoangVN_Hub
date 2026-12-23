@@ -7,8 +7,15 @@ const text = (value, max) => String(value ?? '').slice(0, max);
 async function read(url) {
   try {
     const response = await fetch(url);
-    const data = await response.json();
-    if (!response.ok || data.error) throw new Error(data.error || response.status);
+    // Script hỏng hoặc chưa mở cho "Bất kỳ ai" thì Google trả về trang web thay vì dữ liệu
+    const data = await response.json().catch(() => null);
+    if (!data) throw new Error(`Google không trả về dữ liệu (mã ${response.status}). Kiểm tra: link có /exec trước ?key, "Người có quyền truy cập" là Bất kỳ ai.`);
+    if (data.error === 'Sai khóa') {
+      throw new Error(url.includes('?key=')
+        ? 'Khóa trong link không khớp dòng KHOA, hoặc chưa triển khai "Phiên bản mới" sau khi đổi.'
+        : 'Link thiếu ?key=khóa ở cuối.');
+    }
+    if (data.error) throw new Error(String(data.error).slice(0, 200));
     return {
       email: text(data.email, 200),
       mails: (data.mails || []).slice(0, 20).map((m) => ({
@@ -18,7 +25,7 @@ async function read(url) {
     };
   } catch (error) {
     console.error('gmail', error.message); // không ghi địa chỉ script vì trong đó có khóa
-    return { email: '', mails: [], error: 'Không đọc được hộp thư này, kiểm tra lại địa chỉ script.' };
+    return { email: '', mails: [], error: error.message.includes('http') ? 'Không gọi được địa chỉ script.' : error.message };
   }
 }
 
