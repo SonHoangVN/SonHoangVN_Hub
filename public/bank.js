@@ -3,11 +3,28 @@ const BANK_URL = '/api/portfolio?part=bank';
 let accounts = [];
 const popup = document.querySelector('#b-popup');
 
-function openQr(account) {
-  document.querySelector('#b-qr').src = account.qr;
+let opening = 0; // bấm liên tiếp thì chỉ lần bấm cuối được hiện
+
+async function openQr(account) {
+  const turn = ++opening;
+  const frame = document.querySelector('#b-frame');
+  const image = document.querySelector('#b-qr');
+  frame.classList.remove('open'); // đóng cửa cuốn
+  image.removeAttribute('src');
   document.querySelector('#b-name').textContent = account.name;
   document.querySelector('#b-info').textContent = account.info;
+  document.querySelector('#b-note').textContent = '';
   popup.showModal();
+
+  const original = new Image();
+  original.src = account.qr;
+  await original.decode();
+  const cropped = cropQr(original);
+  if (turn !== opening) return;
+  image.src = cropped || account.qr;
+  await image.decode();
+  if (!cropped) document.querySelector('#b-note').textContent = 'Không tự cắt được, đang hiện ảnh gốc.';
+  setTimeout(() => { if (turn === opening && popup.open) frame.classList.add('open'); }, 250); // kéo cửa lên
 }
 document.querySelector('#b-close').onclick = () => popup.close();
 popup.onclick = (event) => { if (event.target === popup) popup.close(); }; // bấm ra ngoài để đóng
@@ -23,6 +40,11 @@ function renderBank() {
     open.onclick = () => openQr(account);
     return open;
   }));
+}
+
+// Ảnh mới: cắt lấy mã QR, không cắt được thì thu nhỏ cả ảnh
+async function prepare(file) {
+  return cropQr(await createImageBitmap(file)) || shrink(file);
 }
 
 // Thu nhỏ ảnh trước khi gửi (cạnh dài nhất 900 điểm ảnh)
@@ -69,7 +91,7 @@ async function saveBank(form) {
     return {
       name: line.querySelector('[name="name"]').value,
       info: line.querySelector('[name="info"]').value,
-      qr: file ? await shrink(file) : line.oldQr,
+      qr: file ? await prepare(file) : line.oldQr,
     };
   }));
   accounts = (await api('PUT', { accounts: list }, BANK_URL)).data.accounts;
