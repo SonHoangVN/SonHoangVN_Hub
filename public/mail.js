@@ -92,6 +92,7 @@ async function loadMail() {
     if (!response.ok) throw new Error(data.error || 'Không tải được thư.');
     boxes = data.accounts;
     drawMail();
+    window.drawToday?.();
   } catch (error) {
     $('#mail-status').textContent = error.message;
   }

@@ -1,6 +1,7 @@
 // Trang Lịch: "Sắp tới" là 7 ngày tới, "All time" là cả lịch theo tháng
 const CAL_TOKEN = 'shvn-cal-token';
 let events = [];
+let eventsLoaded = false;
 
 const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -130,9 +131,11 @@ async function loadCalendar() {
     if (response.status === 401) { localStorage.removeItem(CAL_TOKEN); return lock(); }
     if (!response.ok) throw new Error(data.error || 'Không tải được lịch.');
     events = data.events;
+    eventsLoaded = true;
     $('#cal-status').textContent = '';
     drawUpcoming();
     drawMonth();
+    window.drawToday?.();
   } catch (error) {
     $('#cal-status').textContent = error.message;
   }

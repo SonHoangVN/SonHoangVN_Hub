@@ -1,6 +1,12 @@
 // Trang Thời khóa biểu: máy tính xem cả tuần, điện thoại xem từng ngày
 let timetable = null; // { className, lessons }
 let pickedDay = '';
+const TKB_SAVE = 'shvn-tkb'; // bản lưu trên máy để mất mạng vẫn xem được
+
+function keepTimetable(data) {
+  timetable = data;
+  localStorage.setItem(TKB_SAVE, JSON.stringify({ ...data, savedAt: new Date().toISOString() }));
+}
 
 const weekday = () => (new Date().getDay() ? `Thứ ${new Date().getDay() + 1}` : 'Chủ nhật');
 const subjectName = (s) => (s === 'CHAOCO' ? 'Chào cờ' : s.replace(/_/g, ' · '));
@@ -26,6 +32,7 @@ function drawTimetable() {
   $('#tkb-view').hidden = !has;
   $('#tkb-change').hidden = !has;
   $('#tkb-form').hidden = has;
+  window.drawToday?.();
   if (!has) return;
 
   const next = nextLesson();
@@ -64,18 +71,31 @@ async function loadTimetable() {
   if (!token) return lockTimetable();
   $('#tkb-lock').hidden = true;
   $('#tkb-body').hidden = false;
-  if (!timetable) $('#tkb-status').textContent = 'Đang tải thời khóa biểu…';
+  // hiện ngay bản đã lưu, rồi mới hỏi mạng xem có gì mới
+  timetable ||= JSON.parse(localStorage.getItem(TKB_SAVE) || 'null');
+  if (timetable) drawTimetable();
+  else $('#tkb-status').textContent = 'Đang tải thời khóa biểu…';
   try {
     const response = await fetch('/api/timetable', { headers: { 'x-cal-token': token } });
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401) { localStorage.removeItem(CAL_TOKEN); return lockTimetable(); }
+    if (response.status === 401) {
+      localStorage.removeItem(CAL_TOKEN);
+      localStorage.removeItem(TKB_SAVE);
+      timetable = null;
+      return lockTimetable();
+    }
     if (!response.ok) throw new Error(data.error || 'Không tải được thời khóa biểu.');
-    timetable = data;
+    keepTimetable(data);
     $('#tkb-status').textContent = '';
     drawTimetable();
   } catch (error) {
-    $('#tkb-status').textContent = error.message;
-    $('#tkb-form').hidden = false; // cho dán link khác
+    if (timetable?.savedAt || timetable?.lessons) {
+      const when = timetable.savedAt ? ` lúc ${new Date(timetable.savedAt).toLocaleString('vi-VN')}` : '';
+      $('#tkb-status').textContent = `Không tải được bản mới, đang xem bản đã lưu${when}.`;
+    } else {
+      $('#tkb-status').textContent = error.message;
+      $('#tkb-form').hidden = false; // cho dán link khác
+    }
   }
 }
 
@@ -103,7 +123,7 @@ $('#tkb-form').onsubmit = async (event) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Không lưu được.');
-    timetable = data;
+    keepTimetable(data);
     $('#tkb-admin').value = '';
     $('#tkb-status').textContent = '';
     drawTimetable();

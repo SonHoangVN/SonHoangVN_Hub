@@ -1,6 +1,9 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
 
+// Cài sw.js để app mở được khi mất mạng
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 // Chuyển trang theo phần #... trên đường link
 function showPage() {
   let name = location.hash.slice(1) || 'home';
