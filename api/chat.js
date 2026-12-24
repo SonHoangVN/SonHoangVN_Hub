@@ -12,7 +12,7 @@ const ABILITIES = 'Bạn đọc được DỮ LIỆU HUB bên dưới để tìm
 // Những việc AI được làm trên web
 const TOOLS = [{ functionDeclarations: [
   { name: 'mo_muc', description: 'Mở một mục của Hub',
-    parameters: { type: 'OBJECT', properties: { muc: { type: 'STRING', enum: ['home', 'portfolio', 'calc', 'calendar', 'mail'] } }, required: ['muc'] } },
+    parameters: { type: 'OBJECT', properties: { muc: { type: 'STRING', enum: ['home', 'portfolio', 'calc', 'calendar', 'tkb', 'mail'] } }, required: ['muc'] } },
   { name: 'mo_qr', description: 'Kéo màn hiện mã QR của một ngân hàng',
     parameters: { type: 'OBJECT', properties: { ten: { type: 'STRING', description: 'Tên ngân hàng đúng như trong dữ liệu' } }, required: ['ten'] } },
 ] }];

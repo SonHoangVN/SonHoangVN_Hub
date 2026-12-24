@@ -206,3 +206,21 @@ html { overflow-x: hidden; }
   #mail-detail h2 { font-size: 20px; margin: 14px 0 6px; overflow-wrap: anywhere; }
   .mail-back { display: inline-block; position: sticky; top: 0; }
 }
+
+#tkb-next { color: var(--sea); margin: 6px 0 12px; }
+#tkb-days { display: none; }
+.tkb-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tkb-day { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 10px; }
+.tkb-day h3 { text-align: center; margin-bottom: 4px; }
+.tkb-day.today { border-color: var(--red); box-shadow: 0 0 14px #e0454d66; }
+.tkb-day .part { color: var(--gold); font-size: 13px; margin: 8px 0 4px; }
+.lesson { background: #1a2540; border-radius: 10px; padding: 7px 9px; margin-bottom: 6px; border: 1px solid transparent; }
+.lesson b { display: block; overflow-wrap: anywhere; }
+.lesson small { color: var(--soft); }
+.lesson.next { background: var(--red); border-color: #fff; }
+.lesson.next small { color: #fff; }
+@media (max-width: 760px) {
+  #tkb-days { display: flex; }
+  .tkb-week { grid-template-columns: 1fr; }
+  .tkb-day:not(.picked) { display: none; }
+}
