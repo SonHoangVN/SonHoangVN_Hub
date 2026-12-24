@@ -1,5 +1,6 @@
 // Thời khóa biểu: đọc Google Sheet của trường rồi lọc ra cột của một lớp
 // GET: xem (cần mã xem). PUT: đổi link hoặc lớp (cần mật khẩu)
+const zlib = require('zlib');
 const { db, allowed, viewing, ready } = require('./_auth');
 
 // Đọc CSV, kể cả ô có dấu phẩy hoặc xuống dòng nằm trong ngoặc kép
@@ -21,6 +22,41 @@ function parseCsv(text) {
   return rows;
 }
 
+// CSV không cho biết ô nào được gộp. File .xlsx (thực chất là file zip) thì có, nên mở ra lấy danh sách vùng gộp
+function unzip(file, wanted) {
+  const end = file.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6])); // mục lục nằm cuối file zip
+  let at = file.readUInt32LE(end + 16);
+  for (let n = file.readUInt16LE(end + 10); n > 0; n--) {
+    const nameLength = file.readUInt16LE(at + 28);
+    if (file.toString('utf8', at + 46, at + 46 + nameLength) === wanted) {
+      const local = file.readUInt32LE(at + 42);
+      const start = local + 30 + file.readUInt16LE(local + 26) + file.readUInt16LE(local + 28);
+      const data = file.subarray(start, start + file.readUInt32LE(at + 20));
+      return (file.readUInt16LE(at + 10) === 8 ? zlib.inflateRawSync(data) : data).toString('utf8');
+    }
+    at += 46 + nameLength + file.readUInt16LE(at + 30) + file.readUInt16LE(at + 32);
+  }
+  return '';
+}
+
+// Chép chữ của ô gộp vào mọi ô nó che, ví dụ "Q37:AA40"
+function fillMerged(rows, sheetXml) {
+  const column = (letters) => [...letters].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  for (const [, c1, r1, c2, r2] of sheetXml.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) {
+    const text = rows[r1 - 1]?.[column(c1)];
+    if (!text || column(c1) < 3) continue; // ba cột đầu là thứ, tiết, giờ
+    for (let r = r1 - 1; r < Math.min(r2, rows.length); r++) {
+      for (let c = column(c1); c <= column(c2); c++) rows[r][c] = text;
+    }
+  }
+  return rows;
+}
+
+const shorten = (subject) => subject.normalize('NFC')
+  .replace(/ngoại ngữ 2/gi, 'NN2')
+  .replace(/bồi dưỡng hsg/gi, 'BDHSG')
+  .replace(/\s*\/\s*BDHSG/g, ' / BDHSG');
+
 const plain = (v) => String(v ?? '').replace(/\s+/g, '').toUpperCase();
 
 function pick(rows, className) {
@@ -32,7 +68,7 @@ function pick(rows, className) {
   for (const r of rows.slice(head + 1)) {
     day = String(r[0] ?? '').trim() || day; // ô "Thứ" được gộp nên chỉ dòng đầu có chữ
     const subject = String(r[column] ?? '').replace(/\s+/g, ' ').trim();
-    if (day && subject) lessons.push({ day, period: String(r[1] ?? '').trim(), time: String(r[2] ?? '').trim(), subject: subject.slice(0, 80) });
+    if (day && subject) lessons.push({ day, period: String(r[1] ?? '').trim(), time: String(r[2] ?? '').trim(), subject: shorten(subject).slice(0, 80) });
   }
   return lessons.slice(0, 100);
 }
@@ -45,11 +81,16 @@ function fromLink(link) {
 }
 
 async function load({ id, gid, className }) {
-  const response = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? `&gid=${gid}` : ''}`);
+  const download = (format) => fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=${format}${gid ? `&gid=${gid}` : ''}`);
+  const [response, excel] = await Promise.all([
+    download('csv'),
+    // không lấy được vùng gộp thì vẫn hiện các tiết thường
+    download('xlsx').then(async (r) => (r.ok ? unzip(Buffer.from(await r.arrayBuffer()), 'xl/worksheets/sheet1.xml') : '')).catch(() => ''),
+  ]);
   if (!response.ok || !String(response.headers.get('content-type')).includes('text/csv')) {
     throw new Error('Không mở được bảng tính. Kiểm tra link đã bật "Bất kỳ ai có đường liên kết".');
   }
-  const lessons = pick(parseCsv(await response.text()), className);
+  const lessons = pick(fillMerged(parseCsv(await response.text()), excel), className);
   if (!lessons?.length) throw new Error(`Không thấy lớp ${className} trong bảng tính.`);
   return lessons;
 }
