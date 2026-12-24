@@ -16,13 +16,16 @@ body {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #fff;
   min-height: 100vh;
-  background: linear-gradient(160deg, var(--navy-deep), var(--navy)) fixed;
+  background: var(--navy-deep);
 }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
 button { cursor: pointer; border: 0; }
 
-#rain { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(160deg, var(--navy-deep), var(--navy)); }
+#rain { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#rain div { position: absolute; top: -160px; display: flex; flex-direction: column; font: 16px/22px Consolas, monospace; color: rgb(90, 200, 230); animation: fall linear infinite; will-change: transform; }
+@keyframes fall { to { transform: translateY(calc(100vh + 160px)); } }
 
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; }
 .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; line-height: 1.15; }
@@ -177,7 +180,8 @@ output { display: block; min-height: 44px; font-size: 30px; overflow-wrap: anywh
 
 /* Khung phủ khi phóng to nút */
 html { overflow-x: hidden; }
-.zoom { position: fixed; z-index: 20; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--navy); border: 1px solid var(--red); box-shadow: 0 0 30px #e0454d88; color: #fff; }
+.zoom { position: fixed; inset: 0; transform-origin: 0 0; will-change: transform, opacity; z-index: 20; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--navy); border: 1px solid var(--red); box-shadow: 0 0 30px #e0454d88; color: #fff; }
+@media (max-width: 760px) { .zoom, .chat-bubble { box-shadow: none; } }
 .zoom h2 { font-size: 40px; }
 
 @media (max-width: 860px) { .calc-wrap { grid-template-columns: minmax(0, 480px); } }

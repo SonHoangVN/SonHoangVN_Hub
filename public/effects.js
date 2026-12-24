@@ -9,12 +9,15 @@ const pieces = (page) => [...page.children]
   .filter((child) => !child.hidden);
 
 // Lần lượt: rơi từ trên, chạy từ trái, trượt từ phải, trồi từ dưới
-const FROM = ['translateY(-70vh) rotate(-4deg)', 'translateX(-100vw)', 'translateX(100vw)', 'translateY(70vh)'];
+const small = matchMedia('(max-width: 760px)').matches; // điện thoại: bay đoạn ngắn hơn, nhanh hơn
+const FROM = small
+  ? ['translateY(-60px)', 'translateX(-60px)', 'translateX(60px)', 'translateY(60px)']
+  : ['translateY(-70vh) rotate(-4deg)', 'translateX(-100vw)', 'translateX(100vw)', 'translateY(70vh)'];
 
 function enter(page) {
   pieces(page).forEach((piece, i) => piece.animate(
     [{ transform: FROM[i % FROM.length], opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 650, delay: i * 90, easing: 'cubic-bezier(.2, .9, .3, 1.12)', fill: 'backwards' },
+    { duration: small ? 380 : 650, delay: i * (small ? 45 : 90), easing: 'cubic-bezier(.2, .9, .3, 1.12)', fill: 'backwards' },
   ));
 }
 
@@ -26,8 +29,8 @@ function leave(page) {
 }
 
 // Khung phủ dùng để phóng to nút ra cả màn hình (và thu lại)
-const rectStyle = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-const full = () => ({ left: '0px', top: '0px', width: `${innerWidth}px`, height: `${innerHeight}px`, borderRadius: '0px' });
+// Khung luôn to bằng màn hình; thu nó về đúng chỗ cái nút bằng transform (không phải tính lại bố cục)
+const shrunk = (r) => `translate(${r.left}px, ${r.top}px) scale(${r.width / innerWidth}, ${r.height / innerHeight})`;
 function cover(title) {
   const layer = el('div', '', 'zoom');
   layer.append(el('h2', title));
@@ -38,8 +41,8 @@ function cover(title) {
 async function openPage(tile) {
   moving = true;
   const layer = cover(tile.querySelector('h2').textContent);
-  const start = { ...rectStyle(tile.getBoundingClientRect()), borderRadius: '28px' };
-  await layer.animate([start, full()], { duration: 420, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' }).finished;
+  const start = { transform: shrunk(tile.getBoundingClientRect()) };
+  await layer.animate([start, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' }).finished;
   location.hash = tile.getAttribute('href'); // chuyển trang lúc màn hình đang bị che
   await layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).finished;
   layer.remove();
@@ -54,13 +57,13 @@ async function closePage() {
   await Promise.all(leaving.map((a) => a.finished));
   const tile = $(`#home .tile[href="#${name}"]`);
   const layer = cover(tile?.querySelector('h2').textContent || '');
-  await layer.animate([{ ...full(), opacity: 0 }, { ...full(), opacity: 1 }], { duration: 160, fill: 'forwards' }).finished;
+  await layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' }).finished;
   location.hash = 'home';
   await new Promise((done) => setTimeout(done, 30));
   leaving.forEach((a) => a.cancel());
   const end = tile?.getBoundingClientRect();
   if (end?.width) {
-    await layer.animate([{ ...full(), opacity: 1 }, { ...rectStyle(end), borderRadius: '28px', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' }).finished;
+    await layer.animate([{ transform: 'none', opacity: 1 }, { transform: shrunk(end), opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' }).finished;
   }
   layer.remove();
   moving = false;

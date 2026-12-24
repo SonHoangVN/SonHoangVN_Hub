@@ -1,5 +1,18 @@
 // Tìm mã QR trong ảnh rồi cắt lại thành ảnh vuông chỉ có mã (dùng thư viện jsQR)
 
+// Thư viện nặng 256KB nên chỉ tải lúc cần đọc QR
+let qrLibrary;
+function loadQrLibrary() {
+  qrLibrary ||= new Promise((done, fail) => {
+    const script = el('script');
+    script.src = 'vendor/jsQR.js';
+    script.onload = done;
+    script.onerror = () => { qrLibrary = null; script.remove(); fail(new Error('Không tải được thư viện QR')); };
+    document.head.append(script);
+  });
+  return qrLibrary;
+}
+
 function toCanvas(source, width, height) {
   const canvas = document.createElement('canvas');
   canvas.width = width;

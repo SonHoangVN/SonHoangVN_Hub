@@ -117,35 +117,26 @@ $('#chat-form').onsubmit = async (event) => {
 
 // Nền số nhị phân rơi: 6 mẫu lặp lại
 const patterns = ['1011001', '0100110', '1100101', '0011010', '1010111', '0110001'];
+// Mỗi cột là một thẻ riêng, CSS tự cho rơi nên máy không phải vẽ lại từng khung hình
 const rain = $('#rain');
-const pen = rain.getContext('2d');
-let drops = [];
-function sizeRain() {
-  rain.width = innerWidth;
-  rain.height = innerHeight;
-  drops = Array.from({ length: Math.ceil(innerWidth / 70) }, (_, i) => ({
-    x: i * 70 + 20,
-    y: Math.random() * innerHeight,
-    speed: 30 + (i % 4) * 14, // điểm ảnh mỗi giây
-    text: patterns[i % patterns.length],
+let rainWidth = 0;
+function makeRain() {
+  if (innerWidth === rainWidth) return; // điện thoại ẩn/hiện thanh địa chỉ chỉ đổi chiều cao
+  rainWidth = innerWidth;
+  rain.replaceChildren(...Array.from({ length: Math.ceil(innerWidth / 70) }, (_, i) => {
+    const column = document.createElement('div');
+    column.append(...[...patterns[i % patterns.length]].map((digit, n) => {
+      const span = document.createElement('span');
+      span.textContent = digit;
+      span.style.opacity = 0.08 + n * 0.05; // số dưới cùng sáng nhất
+      return span;
+    }));
+    const seconds = (innerHeight + 160) / (30 + (i % 4) * 14);
+    column.style.left = `${i * 70 + 20}px`;
+    column.style.animationDuration = `${seconds}s`;
+    column.style.animationDelay = `${-Math.random() * seconds}s`; // mỗi cột bắt đầu một chỗ
+    return column;
   }));
 }
-let last = 0;
-function drawRain(time) {
-  const seconds = Math.min((time - last) / 1000, 0.05);
-  last = time;
-  pen.clearRect(0, 0, rain.width, rain.height);
-  pen.font = '16px Consolas, monospace';
-  drops.forEach((drop) => {
-    drop.y += drop.speed * seconds;
-    if (drop.y - drop.text.length * 22 > rain.height) drop.y = 0;
-    [...drop.text].forEach((digit, i) => {
-      pen.fillStyle = `rgba(90, 200, 230, ${0.08 + i * 0.05})`; // số dưới cùng sáng nhất
-      pen.fillText(digit, drop.x, drop.y - (drop.text.length - 1 - i) * 22);
-    });
-  });
-  requestAnimationFrame(drawRain);
-}
-addEventListener('resize', sizeRain);
-sizeRain();
-requestAnimationFrame(drawRain);
+addEventListener('resize', makeRain);
+makeRain();

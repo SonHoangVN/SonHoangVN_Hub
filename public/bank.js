@@ -16,7 +16,7 @@ async function loadQr(account, image, note) {
   const original = new Image();
   original.src = account.qr;
   await original.decode();
-  const cropped = cropQr(original);
+  const cropped = await loadQrLibrary().then(() => cropQr(original), () => null);
   image.src = cropped || account.qr;
   await image.decode();
   if (!cropped) note.textContent = 'Không tự cắt được, đang hiện ảnh gốc.';
@@ -52,6 +52,7 @@ function renderBank() {
 
 // Ảnh mới: cắt lấy mã QR, không cắt được thì thu nhỏ cả ảnh
 async function prepare(file) {
+  await loadQrLibrary();
   return cropQr(await createImageBitmap(file)) || shrink(file);
 }
 
