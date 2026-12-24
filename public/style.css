@@ -106,7 +106,9 @@ output { display: block; min-height: 44px; font-size: 30px; overflow-wrap: anywh
 .mails span { flex: 1; min-width: 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mails small { color: var(--soft); }
 .mails .unread b, .mails .unread span { font-weight: 700; color: #fff; }
+#mail-detail { padding: 30px 28px 24px; }
 #mail-detail .btn { display: inline-block; margin-top: 12px; text-decoration: none; }
+.mail-link { display: inline-block; margin: 0 4px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 10px; color: var(--sea); font-size: 13px; text-decoration: none; }
 .event { padding: 10px 0; border-top: 1px solid var(--edge); }
 .event .when { color: var(--soft); }
 .event .desc { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
@@ -197,7 +199,7 @@ html { overflow-x: hidden; }
   .chat { left: 8px; right: 8px; width: auto; bottom: 86px; height: min(480px, calc(100vh - 100px)); }
 }
 
-.mail-back { display: none; }
+#mail-detail .mail-back { display: none; }
 @media (max-width: 760px) {
   /* Mỗi thư hai dòng: người gửi và giờ ở trên, tiêu đề ở dưới */
   .mails button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 14px 0; }
@@ -208,7 +210,7 @@ html { overflow-x: hidden; }
   body.reading .chat-bubble { display: none; }
   #mail-detail { position: fixed; inset: 0; z-index: 10; margin: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--navy); padding: 16px 18px 40px; }
   #mail-detail h2 { font-size: 20px; margin: 14px 0 6px; overflow-wrap: anywhere; }
-  .mail-back { display: inline-block; position: sticky; top: 0; }
+  #mail-detail .mail-back { display: inline-block; position: sticky; top: 0; }
 }
 
 #today-box { margin: 18px 0 22px; padding: 22px 20px 14px; }

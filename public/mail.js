@@ -9,6 +9,23 @@ const sentAt = (date) => new Date(date).toLocaleString('vi-VN', { day: 'numeric'
 // Bỏ chú thích HTML sót lại và các dòng trống thừa
 const tidy = (body) => body.replace(/<!--[\s\S]*?-->|<!(--)?\[[^\]]*\](--)?>|<!-->/g, '').replace(/[ \t\r]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
+// Thư dạng chữ kèm link rất dài kiểu "chữ<https://...>": thay mỗi link bằng một nút ngắn ghi tên trang
+function bodyParts(body) {
+  const text = tidy(body).replace(/\[image:[^\]]*\]/g, '')
+    .replace(/<https?:\/\/[^\s<>]*$/, '…'); // thư bị cắt ở 4000 ký tự có thể làm link cụt
+  // split theo regex có ngoặc thì các link nằm ở vị trí lẻ
+  return text.split(/<?(https?:\/\/[^\s<>]+)>?/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (!URL.canParse(part)) return part;
+    const link = el('a', `↗ ${new URL(part).hostname.replace(/^www\./, '')}`, 'mail-link');
+    link.href = part;
+    link.title = part;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  });
+}
+
 const onPhone = () => matchMedia('(max-width: 760px)').matches;
 
 // Đóng thư đang mở (nút quay lại của điện thoại cũng đóng được)
@@ -29,11 +46,13 @@ function openMail(mail) {
   const back = el('button', '← Hộp thư', 'btn mail-back');
   back.type = 'button';
   back.onclick = () => history.back();
+  const content = el('p', '', 'desc');
+  content.append(...bodyParts(mail.body));
   view.replaceChildren(
     back,
     el('h2', mail.subject || '(Không có tiêu đề)'),
     el('p', `${mail.from} · ${sentAt(mail.date)} · ${boxes[mail.box].email}`, 'when'),
-    el('p', tidy(mail.body), 'desc'),
+    content,
     link,
   );
   if (!onPhone()) return view.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
