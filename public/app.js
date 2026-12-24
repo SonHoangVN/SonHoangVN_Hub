@@ -4,8 +4,7 @@ const $$ = (selector) => document.querySelectorAll(selector);
 // Chuyển trang theo phần #... trên đường link
 function showPage() {
   let name = location.hash.slice(1) || 'home';
-  const phone = matchMedia('(max-width: 760px)').matches;
-  if (!$(`section#${CSS.escape(name)}`) || (phone && name === 'mail')) name = 'home';
+  if (!$(`section#${CSS.escape(name)}`)) name = 'home';
   $$('.page').forEach((page) => (page.hidden = page.id !== name));
   $('.back').hidden = name === 'home';
   window.scrollTo(0, 0);

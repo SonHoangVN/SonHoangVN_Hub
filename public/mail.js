@@ -9,6 +9,16 @@ const sentAt = (date) => new Date(date).toLocaleString('vi-VN', { day: 'numeric'
 // Bỏ chú thích HTML sót lại và các dòng trống thừa
 const tidy = (body) => body.replace(/<!--[\s\S]*?-->|<!(--)?\[[^\]]*\](--)?>|<!-->/g, '').replace(/[ \t\r]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
+const onPhone = () => matchMedia('(max-width: 760px)').matches;
+
+// Đóng thư đang mở (nút quay lại của điện thoại cũng đóng được)
+function closeMail() {
+  $('#mail-detail').hidden = true;
+  document.body.classList.remove('reading');
+}
+addEventListener('popstate', closeMail);
+addEventListener('hashchange', closeMail);
+
 function openMail(mail) {
   const view = $('#mail-detail');
   view.hidden = false;
@@ -16,13 +26,20 @@ function openMail(mail) {
   link.href = `https://mail.google.com/mail/?authuser=${encodeURIComponent(boxes[mail.box].email)}#inbox/${mail.id}`;
   link.target = '_blank';
   link.rel = 'noopener';
+  const back = el('button', '← Hộp thư', 'btn mail-back');
+  back.type = 'button';
+  back.onclick = () => history.back();
   view.replaceChildren(
+    back,
     el('h2', mail.subject || '(Không có tiêu đề)'),
     el('p', `${mail.from} · ${sentAt(mail.date)} · ${boxes[mail.box].email}`, 'when'),
     el('p', tidy(mail.body), 'desc'),
     link,
   );
-  view.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (!onPhone()) return view.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  history.pushState({ mail: true }, '');
+  document.body.classList.add('reading'); // khóa trang phía sau để chỉ cuộn lá thư
+  view.scrollTop = 0;
 }
 
 function drawMail() {
@@ -63,7 +80,6 @@ function lockMail(message) {
 }
 
 async function loadMail() {
-  if (matchMedia('(max-width: 760px)').matches) return;
   const token = localStorage.getItem(CAL_TOKEN);
   if (!token) return lockMail();
   $('#mail-lock').hidden = true;

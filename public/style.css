@@ -182,9 +182,8 @@ html { overflow-x: hidden; }
 
 @media (max-width: 860px) { .calc-wrap { grid-template-columns: minmax(0, 480px); } }
 
-/* Điện thoại: các ô xếp một cột, ẩn Gmail */
+/* Điện thoại: các ô xếp một cột */
 @media (max-width: 760px) {
-  .desktop-only { display: none !important; }
   .topbar { padding: 10px 14px; }
   .brand img { width: 46px; }
   main { padding: 6px 16px 100px; }
@@ -192,4 +191,18 @@ html { overflow-x: hidden; }
   .tile { min-height: 130px; }
   .chat-bubble { bottom: 16px; right: 14px; }
   .chat { left: 8px; right: 8px; width: auto; bottom: 86px; height: min(480px, calc(100vh - 100px)); }
+}
+
+.mail-back { display: none; }
+@media (max-width: 760px) {
+  /* Mỗi thư hai dòng: người gửi và giờ ở trên, tiêu đề ở dưới */
+  .mails button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 14px 0; }
+  .mails b { font-size: 15px; }
+  .mails small { grid-column: 2; grid-row: 1; }
+  .mails span { grid-column: 1 / -1; font-size: 14px; }
+  body.reading { overflow: hidden; }
+  body.reading .chat-bubble { display: none; }
+  #mail-detail { position: fixed; inset: 0; z-index: 10; margin: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--navy); padding: 16px 18px 40px; }
+  #mail-detail h2 { font-size: 20px; margin: 14px 0 6px; overflow-wrap: anywhere; }
+  .mail-back { display: inline-block; position: sticky; top: 0; }
 }
