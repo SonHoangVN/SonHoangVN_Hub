@@ -1,5 +1,5 @@
 // Thời khóa biểu: đọc Google Sheet của trường rồi lọc ra cột của một lớp
-// GET: xem (cần mã xem). PUT: đổi link hoặc lớp. DELETE: xóa (PUT và DELETE cần mật khẩu)
+// GET: xem (cần mã xem). PUT: đổi link hoặc lớp (cần mật khẩu). DELETE: xóa (cần mã xem)
 const zlib = require('zlib');
 const { db, allowed, viewing, ready } = require('./_auth');
 
@@ -109,11 +109,14 @@ module.exports = async (req, res) => {
       return res.status(200).json({ className: config.className, lessons: await load(config) });
     }
 
-    if (!(await allowed(req, res))) return;
     if (req.method === 'DELETE') {
+      // máy đã mở khóa Hub thì xóa được, khỏi nhập lại mật khẩu
+      if (!viewing(req)) return res.status(401).json({ error: 'Cần mở khóa lại để xóa.' });
       await db('DEL', 'tkb');
       return res.status(200).json({ lessons: null });
     }
+
+    if (!(await allowed(req, res))) return;
     const sheet = fromLink(req.body?.link);
     const className = String(req.body?.className || '').trim().slice(0, 20);
     if (!sheet || !className) return res.status(400).json({ error: 'Cần link Google Sheet và tên lớp.' });

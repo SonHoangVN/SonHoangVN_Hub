@@ -134,14 +134,12 @@ $('#tkb-form').onsubmit = async (event) => {
 };
 
 $('#tkb-delete').onclick = async () => {
-  $('#tkb-form').hidden = false; // ô mật khẩu nằm trong khung này
-  if (!$('#tkb-admin').reportValidity()) return; // chưa nhập mật khẩu
-  if (!confirm('Xóa thời khóa biểu hiện tại?')) return;
+  if (!confirm('Bạn có chắc chắn muốn xóa thời khóa biểu hiện tại không?')) return;
   $('#tkb-status').textContent = 'Đang xóa…';
   try {
     const response = await fetch('/api/timetable', {
       method: 'DELETE',
-      headers: { 'x-password': encodeURIComponent($('#tkb-admin').value) },
+      headers: { 'x-cal-token': localStorage.getItem(CAL_TOKEN) },
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Không xóa được.');

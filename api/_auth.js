@@ -37,7 +37,7 @@ async function allowed(req, res) {
   return true;
 }
 
-// Mã xem: tạo từ mật khẩu, chỉ để xem Lịch và Mail (không sửa được gì)
+// Mã xem: tạo từ mật khẩu, để xem Lịch, Mail, TKB (chỉ sửa được một việc: xóa TKB)
 const viewToken = () => crypto.createHmac('sha256', String(process.env.ADMIN_PASSWORD)).update('calendar').digest('hex');
 function viewing(req) {
   const given = String(req.headers['x-cal-token'] || '');
