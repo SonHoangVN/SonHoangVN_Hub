@@ -133,8 +133,13 @@ $('#tkb-form').onsubmit = async (event) => {
   }
 };
 
-$('#tkb-delete').onclick = async () => {
-  if (!confirm('Bạn có chắc chắn muốn xóa thời khóa biểu hiện tại không?')) return;
+$('#tkb-delete').onclick = () => {
+  $('#tkb-ask').returnValue = ''; // bấm Esc thì coi như Hủy
+  $('#tkb-ask').showModal();
+};
+
+$('#tkb-ask').onclose = async () => {
+  if ($('#tkb-ask').returnValue !== 'yes') return;
   $('#tkb-status').textContent = 'Đang xóa…';
   try {
     const response = await fetch('/api/timetable', {

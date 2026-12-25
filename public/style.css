@@ -221,6 +221,11 @@ html { overflow-x: hidden; }
 #tkb-next { color: var(--sea); margin: 6px 0 12px; }
 #tkb-days { display: none; }
 #tkb-delete { background: none; border: 1px solid var(--red); color: var(--red); }
+/* khung hỏi lại ngay trong web, thay cho hộp confirm() của trình duyệt */
+.ask { margin: auto; width: min(340px, calc(100% - 32px)); padding: 22px; text-align: center; color: #fff; background: var(--navy); border: 1px solid var(--red); border-radius: var(--round); }
+.ask::backdrop { background: #000a; }
+.ask .btn { min-width: 100px; margin: 16px 4px 0; }
+.ask .ghost { background: none; border: 1px solid var(--edge); }
 .tkb-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .tkb-day { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 10px; }
 .tkb-day h3 { text-align: center; margin-bottom: 4px; }
