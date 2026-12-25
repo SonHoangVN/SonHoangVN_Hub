@@ -31,6 +31,7 @@ function drawTimetable() {
   const has = Boolean(timetable?.lessons);
   $('#tkb-view').hidden = !has;
   $('#tkb-change').hidden = !has;
+  $('#tkb-delete').hidden = !has;
   $('#tkb-form').hidden = has;
   window.drawToday?.();
   if (!has) return;
@@ -126,6 +127,28 @@ $('#tkb-form').onsubmit = async (event) => {
     keepTimetable(data);
     $('#tkb-admin').value = '';
     $('#tkb-status').textContent = '';
+    drawTimetable();
+  } catch (error) {
+    $('#tkb-status').textContent = error.message;
+  }
+};
+
+$('#tkb-delete').onclick = async () => {
+  $('#tkb-form').hidden = false; // ô mật khẩu nằm trong khung này
+  if (!$('#tkb-admin').reportValidity()) return; // chưa nhập mật khẩu
+  if (!confirm('Xóa thời khóa biểu hiện tại?')) return;
+  $('#tkb-status').textContent = 'Đang xóa…';
+  try {
+    const response = await fetch('/api/timetable', {
+      method: 'DELETE',
+      headers: { 'x-password': encodeURIComponent($('#tkb-admin').value) },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Không xóa được.');
+    keepTimetable(data);
+    $('#tkb-form').reset();
+    $('#tkb-status').textContent = 'Đã xóa thời khóa biểu.';
+    $('#home .tile[href="#tkb"] p').textContent = 'Lịch học trong tuần';
     drawTimetable();
   } catch (error) {
     $('#tkb-status').textContent = error.message;

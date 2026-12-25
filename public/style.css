@@ -220,6 +220,7 @@ html { overflow-x: hidden; }
 @media (max-width: 760px) { .today-row { grid-template-columns: 1fr; gap: 2px; } }
 #tkb-next { color: var(--sea); margin: 6px 0 12px; }
 #tkb-days { display: none; }
+#tkb-delete { background: none; border: 1px solid var(--red); color: var(--red); }
 .tkb-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .tkb-day { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 10px; }
 .tkb-day h3 { text-align: center; margin-bottom: 4px; }

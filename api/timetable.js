@@ -1,5 +1,5 @@
 // Thời khóa biểu: đọc Google Sheet của trường rồi lọc ra cột của một lớp
-// GET: xem (cần mã xem). PUT: đổi link hoặc lớp (cần mật khẩu)
+// GET: xem (cần mã xem). PUT: đổi link hoặc lớp. DELETE: xóa (PUT và DELETE cần mật khẩu)
 const zlib = require('zlib');
 const { db, allowed, viewing, ready } = require('./_auth');
 
@@ -55,7 +55,8 @@ function fillMerged(rows, sheetXml) {
 const shorten = (subject) => subject.normalize('NFC')
   .replace(/ngoại ngữ 2/gi, 'NN2')
   .replace(/bồi dưỡng hsg/gi, 'BDHSG')
-  .replace(/\s*\/\s*BDHSG/g, ' / BDHSG');
+  .replace(/\s*\/\s*BDHSG/g, ' / BDHSG')
+  .replace(/^NN2.*/, 'NN2'); // ô ngoại ngữ 2 chỉ cần ghi NN2
 
 const plain = (v) => String(v ?? '').replace(/\s+/g, '').toUpperCase();
 
@@ -97,7 +98,7 @@ async function load({ id, gid, className }) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!['GET', 'PUT'].includes(req.method)) return res.status(405).json({ error: 'Không hỗ trợ' });
+  if (!['GET', 'PUT', 'DELETE'].includes(req.method)) return res.status(405).json({ error: 'Không hỗ trợ' });
   if (!ready) return res.status(503).json({ error: 'Chưa cài database trên Vercel.' });
   try {
     if (req.method === 'GET') {
@@ -109,6 +110,10 @@ module.exports = async (req, res) => {
     }
 
     if (!(await allowed(req, res))) return;
+    if (req.method === 'DELETE') {
+      await db('DEL', 'tkb');
+      return res.status(200).json({ lessons: null });
+    }
     const sheet = fromLink(req.body?.link);
     const className = String(req.body?.className || '').trim().slice(0, 20);
     if (!sheet || !className) return res.status(400).json({ error: 'Cần link Google Sheet và tên lớp.' });
