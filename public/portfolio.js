@@ -19,6 +19,14 @@ document.querySelector('#p-name').textContent = PORTFOLIO.name;
 document.querySelector('#p-title').textContent = PORTFOLIO.title;
 document.querySelector('#p-about').textContent = PORTFOLIO.about;
 
+const details = (PORTFOLIO.details || []).filter((d) => d.text);
+document.querySelector('#p-details-empty').hidden = details.length > 0;
+document.querySelector('#p-details').replaceChildren(...details.map((d) => {
+  const item = el('div');
+  item.append(el('dt', d.label), el('dd', d.text));
+  return item;
+}));
+
 document.querySelector('#p-contacts').replaceChildren(...PORTFOLIO.contacts.map((c) => {
   const li = el('li');
   li.append(el('b', c.label), linkOrText(c.text, c.link));

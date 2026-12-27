@@ -14,6 +14,7 @@ async function api(method, body, url = '/api/portfolio') {
 
 // Các danh sách trong form: [khóa, tiêu đề, [[trường, gợi ý]]]
 const LISTS = [
+  ['details', 'Thông tin chi tiết', [['label', 'Mục (Trường, Sở thích...)'], ['text', 'Nội dung']]],
   ['contacts', 'Liên hệ', [['label', 'Loại (GitHub, Email...)'], ['text', 'Chữ hiển thị'], ['link', 'Link (https:// hoặc mailto:)']]],
   ['skills', 'Kỹ năng', [['group', 'Nhóm'], ['items', 'Các kỹ năng, cách nhau dấu phẩy']]],
   ['achievements', 'Thành tích', [['name', 'Tên thành tích'], ['note', 'Mô tả']]],

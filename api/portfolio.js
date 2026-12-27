@@ -11,6 +11,7 @@ function clean(d = {}) {
     name: text(d.name),
     title: text(d.title),
     about: text(d.about, 2000),
+    details: list(d.details).map((x) => ({ label: text(x?.label), text: text(x?.text, 1000) })),
     contacts: list(d.contacts).map((c) => ({ label: text(c?.label), text: text(c?.text), link: link(c?.link) })),
     skills: list(d.skills).map((s) => ({ group: text(s?.group), items: list(s?.items).map((i) => text(i)).filter(Boolean) })),
     achievements: list(d.achievements).map((a) => ({ name: text(a?.name), note: text(a?.note, 500) })),

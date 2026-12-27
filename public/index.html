@@ -38,6 +38,7 @@
         <a class="card tile" href="#calendar"><h2>Lịch</h2><p>Lịch Google của Sơn</p></a>
         <a class="card tile" href="#tkb"><h2>Thời khóa biểu</h2><p>Lịch học trong tuần</p></a>
         <a class="card tile" href="#mail"><h2>Gmail</h2><p>Hộp thư của Sơn</p></a>
+        <a class="card tile" href="#note"><h2>Note</h2><p>Việc cần làm</p></a>
       </div>
     </section>
 
@@ -51,6 +52,11 @@
         <p id="p-about"></p>
       </div>
       <div class="grid">
+        <article class="card wide">
+          <h2>Thông tin chi tiết</h2>
+          <p class="hint" id="p-details-empty">Chưa có thông tin. Bấm "Sửa" để thêm.</p>
+          <dl class="details" id="p-details"></dl>
+        </article>
         <article class="card">
           <h2>Liên hệ</h2>
           <ul class="list" id="p-contacts"></ul>
@@ -186,6 +192,34 @@
         <div class="card cal-detail event" id="mail-detail" hidden></div>
       </div>
     </section>
+
+    <section class="page" id="note">
+      <h1>Note</h1>
+      <form class="card cal-lock" id="note-lock" hidden>
+        <p>Nhập mật khẩu Hub để xem ghi chú (chỉ hỏi một lần trên máy này).</p>
+        <input id="note-password" type="password" placeholder="Mật khẩu Hub" autocomplete="current-password" required>
+        <button class="btn">Mở ghi chú</button>
+        <p class="message" id="note-message"></p>
+      </form>
+      <div id="note-body">
+        <form class="card note-form" id="note-form">
+          <textarea id="note-input" rows="2" maxlength="1000" placeholder="Cần làm gì?" aria-label="Việc cần làm" required></textarea>
+          <button class="btn">Thêm</button>
+        </form>
+        <p class="hint" id="note-status"></p>
+        <div class="card">
+          <p id="note-empty" hidden>Chưa có ghi chú nào.</p>
+          <ul class="notes" id="note-list"></ul>
+        </div>
+      </div>
+      <dialog class="ask" id="note-ask">
+        <form method="dialog">
+          <p>Bạn có chắc chắn muốn xóa ghi chú này không?</p>
+          <button class="btn" value="yes">Xóa</button>
+          <button class="btn ghost" value="" autofocus>Hủy</button>
+        </form>
+      </dialog>
+    </section>
   </main>
 
   <button class="chat-bubble" id="chat-toggle" aria-label="Mở trợ lý AIS">
@@ -214,6 +248,7 @@
   <script src="calendar.js"></script>
   <script src="mail.js"></script>
   <script src="tkb.js"></script>
+  <script src="note.js"></script>
   <script src="calc.js"></script>
   <script src="portfolio-edit.js"></script>
   <script src="qr-crop.js"></script>

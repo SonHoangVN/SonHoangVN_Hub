@@ -5,6 +5,15 @@ const PORTFOLIO = {
   title: 'Chức danh / bạn là ai',
   about: 'Vài câu giới thiệu về bản thân.',
 
+  // Dòng nào để trống nội dung thì không hiện
+  details: [
+    { label: 'Ngày sinh', text: '' },
+    { label: 'Trường', text: '' },
+    { label: 'Lớp', text: '' },
+    { label: 'Sở thích', text: '' },
+    { label: 'Mục tiêu', text: '' },
+  ],
+
   contacts: [
     { label: 'GitHub', text: 'SonHoangVN', link: 'https://github.com/SonHoangVN' },
     { label: 'Email', text: '(điền sau)', link: '' },
