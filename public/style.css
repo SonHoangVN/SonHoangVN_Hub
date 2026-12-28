@@ -32,7 +32,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; background: 
 .brand img { width: 60px; border-radius: 14px; border: 1px solid var(--edge); }
 .brand small { display: block; color: var(--gold); letter-spacing: 0; }
 
-main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 138px; }
+main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 110px; }
 h1 { font-size: 30px; margin-bottom: 6px; }
 .sub { color: var(--sea); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin-top: 20px; }
@@ -117,9 +117,9 @@ output { display: block; min-height: 44px; font-size: 30px; overflow-wrap: anywh
 .cal-lock { max-width: 420px; margin: 16px auto; display: flex; flex-direction: column; gap: 10px; }
 .cal-lock input { border-radius: 8px; border: 0; padding: 10px 12px; }
 
-.chat-bubble { position: fixed; right: 22px; bottom: 40px; width: 66px; height: 66px; padding: 0; border: 2px solid var(--red); border-radius: 50%; overflow: hidden; background: var(--navy); box-shadow: 0 0 18px #e0454d; z-index: 5; cursor: pointer; }
+.chat-bubble { position: fixed; right: 22px; bottom: 22px; width: 66px; height: 66px; padding: 0; border: 2px solid var(--red); border-radius: 50%; overflow: hidden; background: var(--navy); box-shadow: 0 0 18px #e0454d; z-index: 5; cursor: pointer; }
 .chat-bubble img { display: block; width: 100%; height: 100%; }
-.chat { position: fixed; right: 22px; bottom: 118px; width: 380px; height: min(520px, calc(100vh - 138px)); display: flex; flex-direction: column; background: var(--navy); border: 1px solid var(--edge); border-radius: var(--round); overflow: hidden; z-index: 5; }
+.chat { position: fixed; right: 22px; bottom: 100px; width: 380px; height: min(520px, calc(100vh - 120px)); display: flex; flex-direction: column; background: var(--navy); border: 1px solid var(--edge); border-radius: var(--round); overflow: hidden; z-index: 5; }
 .chat header { display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--navy-deep); }
 .chat header b { flex: 1; display: flex; align-items: center; gap: 8px; }
 .chat header b img { width: 34px; height: 34px; border-radius: 50%; }
@@ -211,11 +211,11 @@ html { overflow-x: hidden; }
 @media (max-width: 760px) {
   .topbar { padding: 10px 14px; }
   .brand img { width: 46px; }
-  main { padding: 6px 16px 128px; }
+  main { padding: 6px 16px 100px; }
   .tiles { grid-template-columns: 1fr; gap: 18px; }
   .tile { min-height: 130px; }
-  .chat-bubble { bottom: 40px; right: 14px; }
-  .chat { left: 8px; right: 8px; width: auto; bottom: 114px; height: min(480px, calc(100vh - 128px)); }
+  .chat-bubble { bottom: 16px; right: 14px; }
+  .chat { left: 8px; right: 8px; width: auto; bottom: 86px; height: min(480px, calc(100vh - 100px)); }
 }
 
 #mail-detail .mail-back { display: none; }
@@ -227,7 +227,7 @@ html { overflow-x: hidden; }
   .mails span { grid-column: 1 / -1; font-size: 14px; }
   body.reading { overflow: hidden; }
   body.reading .chat-bubble { display: none; }
-  #mail-detail { position: fixed; inset: 0; z-index: 10; margin: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--navy); padding: 16px 18px 68px; }
+  #mail-detail { position: fixed; inset: 0; z-index: 10; margin: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--navy); padding: 16px 18px 40px; }
   #mail-detail h2 { font-size: 20px; margin: 14px 0 6px; overflow-wrap: anywhere; }
   #mail-detail .mail-back { display: inline-block; position: sticky; top: 0; }
 }
@@ -273,11 +273,11 @@ html { overflow-x: hidden; }
 .song-name { font-size: 24px; margin-top: 16px; overflow-wrap: anywhere; }
 #g-choice .tile { font: inherit; color: #fff; }
 /* thanh tự cuộn luôn nằm dưới màn hình; chừa chỗ để dòng cuối cuộn được lên khỏi thanh */
-.player { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--navy-deep); border: 1px solid var(--red); border-radius: 16px; white-space: nowrap; }
+.player { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--navy-deep); border: 1px solid var(--red); border-radius: 16px; white-space: nowrap; }
 .player .btn { margin: 0; min-width: 44px; min-height: 44px; }
 #g-play { min-width: 120px; }
 #g-panel { margin-bottom: 35vh; }
-@media (max-width: 760px) { .player { left: 8px; bottom: 40px; transform: none; gap: 4px; padding: 6px; } #g-play { min-width: 108px; padding: 8px; } #g-speed { font-size: 13px; } }
+@media (max-width: 760px) { .player { left: 8px; bottom: 16px; transform: none; gap: 4px; padding: 6px; } #g-play { min-width: 108px; padding: 8px; } #g-speed { font-size: 13px; } }
 #g-panel pre { margin: 10px 0; font-size: 16px; line-height: 1.7; }
 .chord-text { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chord-text b { color: var(--gold); padding: 0 2px; }
@@ -287,5 +287,10 @@ html { overflow-x: hidden; }
 #g-input { width: 100%; font: 14px/1.5 Consolas, monospace; white-space: pre; background: #1a2540; color: #fff; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px; resize: vertical; }
 @media (max-width: 760px) { .songs button { flex-direction: column; gap: 2px; } .songs span { text-align: left; } }
 
-/* Dòng ghi công luôn nằm dưới cùng ở mọi trang */
-.credit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; height: 28px; line-height: 28px; text-align: center; font-size: 12px; color: var(--soft); background: var(--navy-deep); border-top: 1px solid var(--edge); }
+/* Dòng ghi công: cuối trang, góc trái, không có nền nên mưa số 01 chạy phía sau */
+body { display: flex; flex-direction: column; }
+main { width: 100%; flex: 1 0 auto; } /* trang ngắn thì dòng chữ vẫn nằm sát đáy */
+.credit { padding: 0 16px 10px; font-size: 12px; color: var(--soft); }
+/* đang mở bài thì chừa chỗ cho thanh tự cuộn */
+body:has(#guitar:not([hidden]) #g-song:not([hidden]) #g-player:not([hidden])) .credit { padding-bottom: 96px; }
+@media (max-width: 760px) { .credit { padding-right: 90px; } }
