@@ -134,9 +134,82 @@ function chordNodes(text) {
 
 let panelView = ''; // 'chords' hoặc 'tab'
 
+// Tự cuộn khi đang đàn: tốc độ 1 đến 10, nhớ riêng cho từng bài và từng loại
+const SPEED_SAVE = 'shvn-speed';
+let speed = 4;
+let frame = 0; // khác 0 là đang cuộn
+let screenLock = null;
+const speeds = () => JSON.parse(localStorage.getItem(SPEED_SAVE) || '{}');
+
+function setSpeed(value) {
+  speed = Math.min(10, Math.max(1, value));
+  $('#g-speed').textContent = `Tốc độ ${speed}`;
+}
+
+function stopScroll() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  screenLock?.release().catch(() => {});
+  screenLock = null;
+  $('#g-play').textContent = '▶ Bắt đầu';
+}
+
+const atBottom = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+
+function startScroll() {
+  if (atBottom()) window.scrollTo(0, 0); // đàn lại từ đầu
+  let before = performance.now();
+  let owed = 0; // phần lẻ chưa đủ một điểm ảnh
+  const step = (now) => {
+    owed += Math.min(now - before, 100) / 1000 * speed * 6;
+    before = now;
+    if (owed >= 1) {
+      window.scrollBy(0, Math.floor(owed)); // cuộn thêm từ chỗ đang đứng, nên vẫn kéo tay được
+      owed %= 1;
+    }
+    if (atBottom()) return stopScroll();
+    frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+  $('#g-play').textContent = '⏸ Dừng';
+  // giữ màn hình điện thoại không tắt giữa bài
+  navigator.wakeLock?.request('screen').then((lock) => { if (frame) screenLock = lock; else lock.release(); }).catch(() => {});
+}
+
+// Tab dài hơn màn hình thì ngắt xuống hàng, khỏi phải kéo ngang lúc đang đàn.
+// Cả cụm (6 dây và dòng ghi phía trên) bị cắt ở cùng một cột nên vẫn thẳng hàng
+function wrapTab(text, width) {
+  return text.split(/\n[ \t]*\n/).map((block) => {
+    let lines = block.split('\n');
+    const string = lines.find((line) => /\|.*-|-{4}/.test(line));
+    if (!string) return block;
+    let guide = string;
+    const rows = [];
+    while (lines.some((line) => line.trimEnd().length > width)) {
+      const bar = guide.lastIndexOf('|', width - 1) + 1; // ưu tiên cắt ngay sau vạch nhịp
+      const cut = bar > width / 2 ? bar : width;
+      rows.push(lines.map((line) => line.slice(0, cut)).join('\n'));
+      lines = lines.map((line) => line.slice(cut));
+      guide = guide.slice(cut);
+    }
+    return [...rows, lines.join('\n')].filter((row) => row.trim()).join('\n\n');
+  }).join('\n\n');
+}
+
+function fitTab() {
+  const box = $('#g-text');
+  if (panelView !== 'tab' || box.hidden) return;
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.font = getComputedStyle(box).font; // đo bề rộng một chữ để biết mỗi hàng chứa được bao nhiêu
+  box.textContent = wrapTab(song.tab.replace(/\r/g, ''), Math.max(20, Math.floor(box.clientWidth / pen.measureText('-').width) - 1));
+}
+addEventListener('resize', () => { if (!$('#g-panel').hidden) fitTab(); });
+
 function drawPanel(editing) {
   const text = song[panelView];
   const tabView = panelView === 'tab';
+  stopScroll();
+  setSpeed(speeds()[`${song.id}:${panelView}`] || 4);
   $('#g-panel-title').textContent = tabView ? 'Tab' : 'Hợp âm';
   $('#g-text').className = tabView ? 'tab-text' : 'chord-text';
   $('#g-text').replaceChildren(...(tabView ? [text] : chordNodes(text)));
@@ -147,6 +220,8 @@ function drawPanel(editing) {
   $('#g-edit').hidden = editing;
   $('#g-input').value = text;
   $('#g-input').maxLength = tabView ? 30000 : 20000;
+  $('#g-player').hidden = editing || !text;
+  fitTab();
 
   const name = `${song.title} ${song.artist}`.trim();
   const links = tabView
@@ -181,6 +256,8 @@ async function openPanel(button) {
 async function closePanel() {
   if (moving) return;
   moving = true;
+  stopScroll();
+  $('#g-player').hidden = true;
   const button = $(`#g-choice [data-view="${panelView}"]`);
   const layer = cover(button.querySelector('h2').textContent);
   await layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' }).finished;
@@ -213,7 +290,26 @@ $('#g-edit-form').onsubmit = async (event) => {
   save.disabled = false;
 };
 
+function changeSpeed(by) {
+  setSpeed(speed + by);
+  localStorage.setItem(SPEED_SAVE, JSON.stringify({ ...speeds(), [`${song.id}:${panelView}`]: speed }));
+}
+
+$('#g-play').onclick = () => (frame ? stopScroll() : startScroll());
+$('#g-slower').onclick = () => changeSpeed(-1);
+$('#g-faster').onclick = () => changeSpeed(1);
+// Máy tính: phím cách để chạy hoặc dừng
+addEventListener('keydown', (event) => {
+  if (event.code !== 'Space' || $('#guitar').hidden || $('#g-song').hidden || $('#g-player').hidden || event.target.matches('input, textarea, button, a')) return;
+  event.preventDefault();
+  $('#g-play').click();
+});
+// rời trang hay tắt màn hình thì dừng
+addEventListener('hashchange', stopScroll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopScroll(); });
+
 $('#g-back').onclick = () => {
+  stopScroll();
   $('#g-song').hidden = true;
   $('#g-pick').hidden = false;
   status('');
