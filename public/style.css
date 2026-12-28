@@ -260,3 +260,22 @@ html { overflow-x: hidden; }
   .tkb-week { grid-template-columns: 1fr; }
   .tkb-day:not(.picked) { display: none; }
 }
+
+/* Tab guitar */
+.ghost { background: none; border: 1px solid var(--edge); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.row .btn { margin: 0; }
+.song-search { display: flex; gap: 8px; margin: 14px 0; }
+.song-search input { flex: 1; min-width: 0; border-radius: 8px; border: 0; padding: 10px 12px; }
+.song-search .btn { margin: 0; }
+#g-pick > .card { margin-bottom: 16px; }
+.songs b { min-width: 0; overflow-wrap: anywhere; }
+.song-name { font-size: 24px; margin-top: 16px; overflow-wrap: anywhere; }
+#g-choice .tile { font: inherit; color: #fff; }
+#g-panel pre { margin: 10px 0; font-size: 16px; line-height: 1.7; }
+.chord-text { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chord-text b { color: var(--gold); padding: 0 2px; }
+/* tab phải giữ thẳng cột, dài quá thì kéo ngang */
+.tab-text { font-family: Consolas, monospace; white-space: pre; overflow-x: auto; }
+#g-input { width: 100%; font: 14px/1.5 Consolas, monospace; white-space: pre; background: #1a2540; color: #fff; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px; resize: vertical; }
+@media (max-width: 760px) { .songs button { flex-direction: column; gap: 2px; } .songs span { text-align: left; } }

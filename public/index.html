@@ -39,6 +39,7 @@
         <a class="card tile" href="#tkb"><h2>Thời khóa biểu</h2><p>Lịch học trong tuần</p></a>
         <a class="card tile" href="#mail"><h2>Gmail</h2><p>Hộp thư của Sơn</p></a>
         <a class="card tile" href="#calc"><h2>Máy tính</h2><p>Căn bậc hai, số mũ, π</p></a>
+        <a class="card tile" href="#guitar"><h2>Tab guitar</h2><p>Hợp âm để đệm, tab để solo</p></a>
       </div>
     </section>
 
@@ -220,6 +221,75 @@
         </form>
       </dialog>
     </section>
+
+    <section class="page" id="guitar">
+      <h1>Tab guitar</h1>
+      <form class="card cal-lock" id="guitar-lock" hidden>
+        <p>Nhập mật khẩu Hub để mở (chỉ hỏi một lần trên máy này).</p>
+        <input id="guitar-password" type="password" placeholder="Mật khẩu Hub" autocomplete="current-password" required>
+        <button class="btn">Mở</button>
+        <p class="message" id="guitar-message"></p>
+      </form>
+      <div id="guitar-body">
+        <p class="hint" id="g-status" role="status"></p>
+        <div id="g-pick">
+          <form class="song-search" id="g-search">
+            <input id="g-query" type="search" maxlength="100" placeholder="Tên bài hát" aria-label="Tên bài hát" required>
+            <button class="btn">Tìm</button>
+          </form>
+          <div class="card" id="g-found" hidden>
+            <h2>Kết quả</h2>
+            <ul class="agenda songs" id="g-results"></ul>
+            <div class="row">
+              <button class="btn" id="g-ai" type="button">Tìm thêm bằng AI</button>
+              <a class="btn ghost" id="g-google" target="_blank" rel="noopener noreferrer">Google</a>
+              <button class="btn ghost" id="g-manual" type="button">Tự thêm bài này</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Gần đây</h2>
+            <p class="hint" id="g-recent-empty">Chưa có bài nào.</p>
+            <ul class="agenda songs" id="g-recent"></ul>
+          </div>
+        </div>
+        <div id="g-song" hidden>
+          <div class="row">
+            <button class="btn ghost" id="g-back" type="button">← Chọn bài khác</button>
+            <button class="btn ghost" id="g-delete" type="button">Xóa bài</button>
+          </div>
+          <h2 class="song-name" id="g-title"></h2>
+          <p class="sub" id="g-artist"></p>
+          <div class="tiles" id="g-choice">
+            <button class="card tile" type="button" data-view="chords"><h2>Hợp âm</h2><p>Để đệm</p></button>
+            <button class="card tile" type="button" data-view="tab"><h2>Tab</h2><p>Để solo</p></button>
+          </div>
+          <div class="card" id="g-panel" hidden>
+            <div class="row">
+              <button class="btn ghost" id="g-close" type="button">← Quay lại</button>
+              <button class="btn" id="g-edit" type="button">Sửa</button>
+            </div>
+            <h2 id="g-panel-title"></h2>
+            <p class="hint" id="g-none"></p>
+            <pre id="g-text"></pre>
+            <form id="g-edit-form" hidden>
+              <textarea id="g-input" rows="16" spellcheck="false" aria-label="Nội dung"></textarea>
+              <div class="row">
+                <button class="btn">Lưu</button>
+                <button class="btn ghost" id="g-cancel" type="button">Hủy</button>
+              </div>
+            </form>
+            <div class="row" id="g-links"></div>
+          </div>
+        </div>
+      </div>
+      <dialog class="ask" id="g-ask">
+        <form method="dialog">
+          <p>Bạn có chắc chắn muốn xóa bài này không? Hợp âm và tab đã lưu sẽ mất.</p>
+          <button class="btn" value="yes">Xóa</button>
+          <button class="btn ghost" value="" autofocus>Hủy</button>
+        </form>
+      </dialog>
+    </section>
   </main>
 
   <button class="chat-bubble" id="chat-toggle" aria-label="Mở trợ lý AIS">
@@ -250,6 +320,7 @@
   <script src="tkb.js"></script>
   <script src="note.js"></script>
   <script src="calc.js"></script>
+  <script src="guitar.js"></script>
   <script src="portfolio-edit.js"></script>
   <script src="qr-crop.js"></script>
   <script src="bank.js"></script>
