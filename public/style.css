@@ -294,3 +294,10 @@ main { width: 100%; flex: 1 0 auto; } /* trang ngắn thì dòng chữ vẫn n�
 /* đang mở bài thì chừa chỗ cho thanh tự cuộn */
 body:has(#guitar:not([hidden]) #g-song:not([hidden]) #g-player:not([hidden])) .credit { padding-bottom: 96px; }
 @media (max-width: 760px) { .credit { padding-right: 90px; } }
+
+/* Note: chọn nhiều */
+.note-tools { margin-bottom: 8px; }
+.note-tools .btn { margin: 0; }
+.note-tools .row { margin: 0; }
+.note-tools .hint { margin: 6px 0 0; }
+.btn:disabled { opacity: .45; cursor: default; }
