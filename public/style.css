@@ -98,6 +98,7 @@ output { display: block; min-height: 44px; font-size: 30px; overflow-wrap: anywh
 .month .day { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 78px; padding: 5px 3px; background: #1a2540; color: #fff; border: 1px solid transparent; border-radius: 8px; font: inherit; cursor: pointer; }
 .month .day small { font-size: 11px; line-height: 1.35; background: #27335a; border-radius: 4px; padding: 0 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .month .today { background: var(--red); }
+.month .day small.holiday { background: var(--gold); color: var(--navy-deep); font-weight: 700; }
 .month .picked { border-color: #fff; }
 .agenda { list-style: none; }
 .agenda button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; background: transparent; color: #fff; border: 0; border-bottom: 1px solid var(--edge); font: inherit; text-align: left; cursor: pointer; }
@@ -240,6 +241,8 @@ html { overflow-x: hidden; }
 #tkb-next { color: var(--sea); margin: 6px 0 12px; }
 #tkb-days { display: none; }
 #tkb-delete { background: none; border: 1px solid var(--red); color: var(--red); }
+.tkb-pick { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.tkb-pick select { border-radius: 8px; border: 0; padding: 8px 12px; font: inherit; margin-left: 6px; max-width: 220px; }
 /* khung hỏi lại ngay trong web, thay cho hộp confirm() của trình duyệt */
 .ask { margin: auto; width: min(340px, calc(100% - 32px)); padding: 22px; text-align: center; color: #fff; background: var(--navy); border: 1px solid var(--red); border-radius: var(--round); }
 .ask::backdrop { background: #000a; }
@@ -258,7 +261,7 @@ html { overflow-x: hidden; }
 @media (max-width: 760px) {
   #tkb-days { display: flex; }
   .tkb-week { grid-template-columns: 1fr; }
-  .tkb-day:not(.picked) { display: none; }
+  #tkb-week .tkb-day:not(.picked) { display: none; }
 }
 
 /* Tab guitar */

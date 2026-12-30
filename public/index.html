@@ -156,9 +156,23 @@
       <div id="tkb-body">
         <p class="hint" id="tkb-status"></p>
         <div id="tkb-view" hidden>
-          <p id="tkb-next"></p>
-          <div class="filters" id="tkb-days"></div>
-          <div class="tkb-week" id="tkb-week"></div>
+          <div class="filters" id="tkb-mode">
+            <button type="button" data-mode="class">Theo lớp</button>
+            <button type="button" data-mode="subject">Theo môn</button>
+          </div>
+          <div id="tkb-by-class">
+            <p id="tkb-next"></p>
+            <div class="filters" id="tkb-days"></div>
+            <div class="tkb-week" id="tkb-week"></div>
+          </div>
+          <div id="tkb-by-subject" hidden>
+            <div class="tkb-pick">
+              <label>Khối <select id="tkb-grade"></select></label>
+              <label>Môn <select id="tkb-subject"></select></label>
+            </div>
+            <p class="hint" id="tkb-subject-note"></p>
+            <div class="tkb-week" id="tkb-subject-week"></div>
+          </div>
         </div>
         <button class="btn" id="tkb-change" type="button" hidden>Đổi link hoặc lớp</button>
         <button class="btn" id="tkb-delete" type="button" hidden>Xóa TKB hiện tại</button>
@@ -167,6 +181,7 @@
           <input id="tkb-class" placeholder="Lớp, ví dụ 11TI" required>
           <input id="tkb-admin" type="password" placeholder="Mật khẩu Hub" autocomplete="current-password" required>
           <button class="btn">Lưu</button>
+          <button class="btn ghost" type="reset">Xóa trắng các ô</button>
         </form>
       </div>
       <dialog class="ask" id="tkb-ask">
@@ -334,6 +349,7 @@
   <script src="calc-math.js"></script>
   <script src="portfolio-data.js"></script>
   <script src="portfolio.js"></script>
+  <script src="holidays.js"></script>
   <script src="calendar.js"></script>
   <script src="mail.js"></script>
   <script src="tkb.js"></script>

@@ -23,7 +23,7 @@ function drawToday() {
   let plan = 'Đang tải…';
   if (eventsLoaded) {
     const now = new Date();
-    const left = events.filter((e) => daysOf(e).includes(dayKey(now)) && toDate(e.end) > now);
+    const left = withHolidays(now.getFullYear()).filter((e) => daysOf(e).includes(dayKey(now)) && toDate(e.end) > now);
     const names = left.slice(0, 3).map((e) => (e.allDay ? e.title : `${clock(toDate(e.start))} ${e.title}`));
     plan = names.join('; ') + (left.length > 3 ? ` (+${left.length - 3} nữa)` : '') || 'Không còn sự kiện';
   }

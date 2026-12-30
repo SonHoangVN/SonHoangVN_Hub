@@ -27,6 +27,61 @@ function lessonBox(lesson, next) {
   return box;
 }
 
+// "TOÁN_Thầy A" thì môn là TOÁN, phần sau là giáo viên
+const subjectOnly = (s) => s.split('_')[0].trim().toUpperCase();
+const teacherOf = (s) => s.split('_').slice(1).join(' · ');
+const gradeOf = (name) => name.match(/^\d+/)?.[0] || '';
+let tkbMode = 'class'; // 'class' (theo lớp) hoặc 'subject' (theo môn)
+let pickedGrade = '';
+let pickedSubject = '';
+
+function fillSelect(select, values, picked, label = (v) => v) {
+  select.replaceChildren(...values.map((v) => new Option(label(v), v, false, v === picked)));
+}
+
+// Một môn được học ở đâu trong cả khối: theo thứ, rồi theo tiết
+function drawSubject() {
+  const block = timetable.block || [];
+  const grades = [...new Set(block.map((c) => gradeOf(c.className)))].sort();
+  if (!grades.includes(pickedGrade)) {
+    const own = gradeOf(timetable.className);
+    pickedGrade = grades.includes(own) ? own : grades[0];
+  }
+  const rows = block.filter((c) => gradeOf(c.className) === pickedGrade)
+    .flatMap((c) => c.lessons.map((l) => ({ ...l, className: c.className })));
+  const subjects = [...new Set(rows.map((l) => subjectOnly(l.subject)))].sort((a, b) => a.localeCompare(b, 'vi'));
+  if (!subjects.includes(pickedSubject)) pickedSubject = subjects[0];
+  fillSelect($('#tkb-grade'), grades, pickedGrade);
+  fillSelect($('#tkb-subject'), subjects, pickedSubject, subjectName);
+
+  const found = rows.filter((l) => subjectOnly(l.subject) === pickedSubject);
+  const classes = new Set(found.map((l) => l.className));
+  $('#tkb-subject-note').textContent = found.length
+    ? `${classes.size} lớp học môn này, tổng ${found.length} tiết một tuần.`
+    : 'Chưa có dữ liệu cả khối, cần có mạng để tải lại.';
+
+  const days = [...new Set(rows.map((l) => l.day))].filter((day) => found.some((l) => l.day === day));
+  $('#tkb-subject-week').replaceChildren(...days.map((day) => {
+    const column = el('div', '', `tkb-day${day === weekday() ? ' today' : ''}`);
+    column.append(el('h3', day));
+    const slots = new Map(); // gom các lớp học cùng tiết
+    const start = (l) => minutes(l.time)[0] || 0;
+    for (const l of found.filter((x) => x.day === day).sort((a, b) => start(a) - start(b))) {
+      const slot = `Tiết ${l.period} · ${l.time}`;
+      slots.set(slot, [...(slots.get(slot) || []), l]);
+    }
+    let part = '';
+    for (const [slot, lessons] of slots) {
+      const label = isAfternoon(lessons[0]) ? 'Chiều' : 'Sáng';
+      if (label !== part) column.append(el('p', (part = label), 'part'));
+      const box = el('div', '', 'lesson');
+      box.append(el('small', slot), ...lessons.map((l) => el('b', [l.className, teacherOf(l.subject)].filter(Boolean).join(' · '))));
+      column.append(box);
+    }
+    return column;
+  }));
+}
+
 function drawTimetable() {
   const has = Boolean(timetable?.lessons);
   $('#tkb-view').hidden = !has;
@@ -35,6 +90,11 @@ function drawTimetable() {
   $('#tkb-form').hidden = has;
   window.drawToday?.();
   if (!has) return;
+
+  $$('#tkb-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === tkbMode));
+  $('#tkb-by-class').hidden = tkbMode !== 'class';
+  $('#tkb-by-subject').hidden = tkbMode !== 'subject';
+  if (tkbMode === 'subject') drawSubject();
 
   const next = nextLesson();
   const days = [...new Set(timetable.lessons.map((l) => l.day))];
@@ -111,7 +171,20 @@ $('#tkb-lock').onsubmit = async (event) => {
   }
 };
 
-$('#tkb-change').onclick = () => { $('#tkb-form').hidden = !$('#tkb-form').hidden; };
+// Mở khung đổi thì điền sẵn link và lớp đang dùng
+$('#tkb-change').onclick = () => {
+  const form = $('#tkb-form');
+  form.hidden = !form.hidden;
+  if (form.hidden) return;
+  $('#tkb-link').value = timetable?.link || '';
+  $('#tkb-class').value = timetable?.className || '';
+};
+
+$$('#tkb-mode button').forEach((button) => {
+  button.onclick = () => { tkbMode = button.dataset.mode; drawTimetable(); };
+});
+$('#tkb-grade').onchange = () => { pickedGrade = $('#tkb-grade').value; drawSubject(); };
+$('#tkb-subject').onchange = () => { pickedSubject = $('#tkb-subject').value; drawSubject(); };
 
 $('#tkb-form').onsubmit = async (event) => {
   event.preventDefault();

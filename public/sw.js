@@ -1,6 +1,6 @@
 // "Người gác cổng" của app: có mạng thì lấy bản mới và cất một bản, mất mạng thì đưa bản đã cất
 const CACHE = 'shvn-v1';
-const FILES = ['/', 'style.css', 'app.js', 'calc-math.js', 'portfolio-data.js', 'portfolio.js', 'calendar.js', 'mail.js', 'tkb.js', 'note.js',
+const FILES = ['/', 'style.css', 'app.js', 'calc-math.js', 'portfolio-data.js', 'portfolio.js', 'holidays.js', 'calendar.js', 'mail.js', 'tkb.js', 'note.js',
   'calc.js', 'guitar.js', 'portfolio-edit.js', 'qr-crop.js', 'bank.js', 'today.js', 'effects.js', 'sr-logo-neon.jpg', 'ais-avatar.jpg'];
 
 self.addEventListener('install', (event) => {

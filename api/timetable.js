@@ -60,6 +60,9 @@ const shorten = (subject) => subject.normalize('NFC')
 
 const plain = (v) => String(v ?? '').replace(/\s+/g, '').toUpperCase();
 
+// Ô tiêu đề là tên lớp THPT, ví dụ 10A1, 11TI
+const CLASS_NAME = /^1[0-2]\p{Lu}[\p{Lu}\d.]{0,6}$/u;
+
 function pick(rows, className) {
   const head = rows.findIndex((r) => r.some((v) => plain(v) === plain(className)));
   if (head < 0) return null;
@@ -69,10 +72,18 @@ function pick(rows, className) {
   for (const r of rows.slice(head + 1)) {
     day = String(r[0] ?? '').trim() || day; // ô "Thứ" được gộp nên chỉ dòng đầu có chữ
     const subject = String(r[column] ?? '').replace(/\s+/g, ' ').trim();
-    if (day && subject) lessons.push({ day, period: String(r[1] ?? '').trim(), time: String(r[2] ?? '').trim(), subject: shorten(subject).slice(0, 80) });
+    if (day && subject && !CLASS_NAME.test(plain(subject))) lessons.push({ day, period: String(r[1] ?? '').trim(), time: String(r[2] ?? '').trim(), subject: shorten(subject).slice(0, 80) });
   }
   return lessons.slice(0, 100);
 }
+
+// Mọi lớp có trong bảng, để xem một môn ở cả khối
+function allClasses(rows) {
+  const names = [...new Set(rows.flat().map(plain).filter((v) => CLASS_NAME.test(v)))].slice(0, 60);
+  return names.map((className) => ({ className, lessons: pick(rows, className) })).filter((c) => c.lessons?.length);
+}
+
+const linkOf = ({ id, gid }) => `https://docs.google.com/spreadsheets/d/${id}/edit${gid ? `#gid=${gid}` : ''}`;
 
 // Chỉ lấy mã bảng tính từ link, địa chỉ tải về luôn là của Google
 function fromLink(link) {
@@ -91,9 +102,10 @@ async function load({ id, gid, className }) {
   if (!response.ok || !String(response.headers.get('content-type')).includes('text/csv')) {
     throw new Error('Không mở được bảng tính. Kiểm tra link đã bật "Bất kỳ ai có đường liên kết".');
   }
-  const lessons = pick(fillMerged(parseCsv(await response.text()), excel), className);
+  const rows = fillMerged(parseCsv(await response.text()), excel);
+  const lessons = pick(rows, className);
   if (!lessons?.length) throw new Error(`Không thấy lớp ${className} trong bảng tính.`);
-  return lessons;
+  return { className, link: linkOf({ id, gid }), lessons, block: allClasses(rows) };
 }
 
 module.exports = async (req, res) => {
@@ -106,7 +118,7 @@ module.exports = async (req, res) => {
       const saved = await db('GET', 'tkb');
       if (!saved) return res.status(200).json({ lessons: null });
       const config = JSON.parse(saved);
-      return res.status(200).json({ className: config.className, lessons: await load(config) });
+      return res.status(200).json(await load(config));
     }
 
     if (req.method === 'DELETE') {
@@ -121,9 +133,9 @@ module.exports = async (req, res) => {
     const className = String(req.body?.className || '').trim().slice(0, 20);
     if (!sheet || !className) return res.status(400).json({ error: 'Cần link Google Sheet và tên lớp.' });
     const config = { ...sheet, className };
-    const lessons = await load(config); // đọc thử được mới lưu
+    const data = await load(config); // đọc thử được mới lưu
     await db('SET', 'tkb', JSON.stringify(config));
-    return res.status(200).json({ className, lessons });
+    return res.status(200).json(data);
   } catch (error) {
     console.error(error.message);
     const known = /^Không (mở|thấy)/.test(error.message);

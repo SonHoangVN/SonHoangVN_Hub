@@ -51,11 +51,14 @@ function showDetail(title, list) {
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// Sự kiện Google trộn với ngày lễ, xếp theo giờ bắt đầu
+const withHolidays = (...years) => [...years.flatMap(holidaysOf), ...events].sort((a, b) => toDate(a.start) - toDate(b.start));
+
 function drawUpcoming() {
   const now = new Date();
   const week = new Date();
   week.setDate(week.getDate() + 7);
-  const soon = events.filter((e) => toDate(e.end) > now && toDate(e.start) < week);
+  const soon = withHolidays(now.getFullYear(), now.getFullYear() + 1).filter((e) => toDate(e.end) > now && toDate(e.start) < week);
   $('#upcoming-empty').hidden = soon.length > 0;
   $('#upcoming').replaceChildren(...soon.map((e) => {
     const button = el('button');
@@ -79,7 +82,7 @@ function drawMonth() {
   $('#month-name').textContent = `Tháng ${month + 1}/${year}`;
 
   const byDay = {};
-  events.forEach((e) => daysOf(e).forEach((key) => (byDay[key] ||= []).push(e)));
+  withHolidays(year).forEach((e) => daysOf(e).forEach((key) => (byDay[key] ||= []).push(e)));
 
   const cells = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => el('span', d, 'head'));
   const blanks = (shown.getDay() + 6) % 7; // tuần bắt đầu từ thứ Hai
@@ -92,7 +95,7 @@ function drawMonth() {
     const list = byDay[key] || [];
     const cell = el('button', '', key === today ? 'day today' : 'day');
     cell.type = 'button';
-    cell.append(el('b', String(d)), ...list.slice(0, 3).map((e) => el('small', e.title)));
+    cell.append(el('b', String(d)), ...list.slice(0, 3).map((e) => el('small', e.title, e.holiday ? 'holiday' : '')));
     if (list.length > 3) cell.append(el('small', `+${list.length - 3} nữa`));
     cell.onclick = () => {
       $$('#month .picked').forEach((c) => c.classList.remove('picked'));
