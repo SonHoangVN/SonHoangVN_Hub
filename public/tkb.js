@@ -29,6 +29,31 @@ function lessonBox(lesson, next) {
 
 // "TOÁN_Thầy A" thì môn là TOÁN, phần sau là giáo viên
 const subjectOnly = (s) => s.split('_')[0].trim().toUpperCase();
+// Bảng của trường ghi một môn nhiều kiểu (Vật lý, vạt lí, LÝ...), bỏ dấu và coi y như i để gộp lại
+const bare = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+  .replace(/Đ/g, 'D').replace(/Y/g, 'I').replace(/[^A-Z0-9]/g, '');
+// Tên chung, kèm các cách viết tắt (đã bỏ dấu)
+const SAME_SUBJECT = {
+  'Toán': 'TOAN TOANHOC', 'Ngữ văn': 'VAN NGUVAN', 'Tiếng Anh': 'ANH TIENGANH ANHVAN', 'Vật lí': 'LI VATLI',
+  'Hóa học': 'HOA HOAHOC', 'Sinh học': 'SINH SINHHOC', 'Lịch sử': 'SU LICHSU', 'Địa lí': 'DIA DIALI',
+  'Tin học': 'TIN TINHOC', 'Công nghệ': 'CN CONGNGHE', 'Thể dục': 'TD THEDUC GDTC', 'Quốc phòng': 'QP GDQP QPAN GDQPAN QUOCPHONG',
+  'Kinh tế và pháp luật': 'KTPL GDKTPL GDKTVAPL', 'Trải nghiệm, hướng nghiệp': 'HDTN TNHN HDTNHN', 'Sinh hoạt lớp': 'SHL SINHHOAT SINHHOATLOP',
+};
+const ALIAS = Object.fromEntries(Object.entries(SAME_SUBJECT).flatMap(([name, list]) => list.split(' ').map((key) => [key, name])));
+const subjectKey = (s) => ALIAS[bare(subjectOnly(s))] || bare(subjectOnly(s));
+
+// Mỗi môn một tên: tên chung nếu biết, không thì cách viết gặp nhiều nhất
+function subjectNames(lessons) {
+  const seen = new Map();
+  for (const l of lessons) {
+    const key = subjectKey(l.subject);
+    const spellings = seen.get(key) || new Map();
+    const text = subjectOnly(l.subject);
+    seen.set(key, spellings.set(text, (spellings.get(text) || 0) + 1));
+  }
+  return new Map([...seen].map(([key, spellings]) =>
+    [key, SAME_SUBJECT[key] ? key : subjectName([...spellings].sort((a, b) => b[1] - a[1])[0][0])]));
+}
 const teacherOf = (s) => s.split('_').slice(1).join(' · ');
 const gradeOf = (name) => name.match(/^\d+/)?.[0] || '';
 let tkbMode = 'class'; // 'class' (theo lớp) hoặc 'subject' (theo môn)
@@ -49,12 +74,13 @@ function drawSubject() {
   }
   const rows = block.filter((c) => gradeOf(c.className) === pickedGrade)
     .flatMap((c) => c.lessons.map((l) => ({ ...l, className: c.className })));
-  const subjects = [...new Set(rows.map((l) => subjectOnly(l.subject)))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const names = subjectNames(rows);
+  const subjects = [...names.keys()].sort((a, b) => names.get(a).localeCompare(names.get(b), 'vi'));
   if (!subjects.includes(pickedSubject)) pickedSubject = subjects[0];
   fillSelect($('#tkb-grade'), grades, pickedGrade);
-  fillSelect($('#tkb-subject'), subjects, pickedSubject, subjectName);
+  fillSelect($('#tkb-subject'), subjects, pickedSubject, (key) => names.get(key));
 
-  const found = rows.filter((l) => subjectOnly(l.subject) === pickedSubject);
+  const found = rows.filter((l) => subjectKey(l.subject) === pickedSubject);
   const classes = new Set(found.map((l) => l.className));
   $('#tkb-subject-note').textContent = found.length
     ? `${classes.size} lớp học môn này, tổng ${found.length} tiết một tuần.`
